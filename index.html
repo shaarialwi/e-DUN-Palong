@@ -1,0 +1,2934 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-DUN Palong (N.06) | Sistem Pengurusan DUN, Aduan Rakyat & Peruntukan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            nsGold: '#F59E0B',
+            nsGoldDark: '#D97706',
+            nsRed: '#991B1B',
+            nsRedDark: '#7F1D1D',
+            nsSlate: '#0F172A',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .ns-banner-gradient {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #7F1D1D 100%);
+    }
+    .ns-stripe {
+      height: 5px;
+      background: linear-gradient(90deg, #F59E0B 0%, #F59E0B 50%, #991B1B 50%, #991B1B 80%, #0F172A 80%, #0F172A 100%);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Negeri Sembilan Royal Flag Accent Bar -->
+  <div class="ns-stripe w-full sticky top-0 z-50"></div>
+
+  <!-- Top Header & Role Switcher -->
+  <header class="ns-banner-gradient text-white shadow-lg sticky top-[5px] z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-md border-2 border-red-800 shrink-0">
+              <i class="fa-solid fa-landmark-flag text-lg"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">e-DUN PALONG</h1>
+                <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500 text-slate-950">N.06 JEMPOL</span>
+              </div>
+              <p class="text-xs text-slate-300" data-i18n="subtitle">Sistem Pemantauan Kampung, Aduan & Peruntukan • Negeri Sembilan</p>
+            </div>
+          </div>
+
+          <!-- Mobile Language Toggle -->
+          <button onclick="toggleLanguage()" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 transition">
+            <span id="langBadgeMobile">BM | EN</span>
+          </button>
+        </div>
+
+        <!-- Right Controls: 4-Role RBAC Switcher + Lang + Data Mgmt + Quick Action -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- 4-Role RBAC Selector -->
+          <div class="flex items-center bg-slate-950/90 border border-slate-700 rounded-xl p-1 text-xs">
+            <span class="px-2 text-slate-400 hidden sm:inline" data-i18n="roleLabel">Peranan:</span>
+            <select id="roleSelector" onchange="switchRole(this.value)" class="bg-slate-800 text-amber-400 font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+              <option value="adun">YB ADUN (Palong)</option>
+              <option value="admin">Admin Pejabat DUN</option>
+              <option value="penghulu">Penghulu / Ketua Kampung</option>
+              <option value="penduduk">Portal Aduan Penduduk</option>
+            </select>
+          </div>
+
+          <!-- Penghulu Zone Context (Visible ONLY when role === 'penghulu') -->
+          <div id="penghuluZoneWrapper" class="hidden items-center bg-red-950/80 border border-red-700 rounded-xl px-2.5 py-1 text-xs">
+            <span class="text-amber-400 font-bold mr-1.5">Zon:</span>
+            <select id="penghuluZoneSelect" onchange="switchRole('penghulu')" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"></select>
+          </div>
+
+          <!-- Desktop Language Toggle -->
+          <button onclick="toggleLanguage()" class="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15 transition">
+            <i class="fa-solid fa-language text-amber-400 text-sm"></i>
+            <span id="langBadgeDesktop">BM | EN</span>
+          </button>
+
+          <!-- Data Management Button (ADUN & Admin Only) -->
+          <button id="headerDataMgmtBtn" onclick="openModal('dataMgmtModal')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition" title="Sandaran & Pengurusan Data JSON">
+            <i class="fa-solid fa-database text-amber-400"></i>
+            <span class="hidden sm:inline" data-i18n="btnDataMgmt">Data</span>
+          </button>
+
+          <!-- Primary CTA Button -->
+          <button onclick="openNewIssueModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm transition active:scale-95">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="btnReportIssue">Lapor Aduan Baharu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Filtered strictly by RBAC) -->
+      <nav id="mainNavTabs" class="flex items-center gap-1.5 sm:gap-2 mt-4 pt-3 border-t border-white/10 overflow-x-auto pb-1">
+        <!-- Tab 1: Ringkasan Eksekutif -->
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition bg-amber-500 text-slate-950 shadow">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span data-i18n="navDashboard">Ringkasan Eksekutif</span>
+        </button>
+
+        <!-- Tab 2: Kampung & Penghulu -->
+        <button onclick="switchTab('kampung')" id="tab-kampung" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-people-roof"></i>
+          <span data-i18n="navKampung">Kampung & Penghulu (9 Zon)</span>
+        </button>
+
+        <!-- Tab 3: Aduan Penduduk -->
+        <button onclick="switchTab('aduan')" id="tab-aduan" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span data-i18n="navAduan">Aduan Penduduk</span>
+          <span id="navOpenIssuesBadge" class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-red-600 text-white">0</span>
+        </button>
+
+        <!-- Tab 4: Arahan & Memo ADUN (Hidden for Penduduk) -->
+        <button onclick="switchTab('arahan')" id="tab-arahan" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-200 hover:bg-white/10">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span data-i18n="navArahan">Arahan & Memo ADUN</span>
+        </button>
+
+        <!-- Tab 5: Bajet & Peruntukan (SULIT — Strictly ADUN & Admin ONLY) -->
+        <button onclick="switchTab('bajet')" id="tab-bajet" class="nav-tab hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition text-amber-300 border border-amber-400/40 bg-red-950/60 hover:bg-red-900/80">
+          <i class="fa-solid fa-vault text-amber-400"></i>
+          <span data-i18n="navBajet">Bajet & Peruntukan</span>
+          <span class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded bg-amber-500 text-slate-950">SULIT</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Security & Role Context Status Strip -->
+  <div id="roleStatusStrip" class="bg-amber-50 border-b border-amber-200 text-amber-950 text-xs py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+      <div class="flex items-center gap-2">
+        <span id="roleStatusDot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+        <span id="roleStatusText" class="font-medium"></span>
+      </div>
+      <div id="confidentialQuickBadge" class="hidden items-center gap-2 text-[11px] font-bold text-red-800">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Akses Bilik Kebal Peruntukan (ADUN & Admin Sahaja)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION CONTENT                                  -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ======================================================= -->
+    <!-- TAB 1: RINGKASAN EKSEKUTIF (EXECUTIVE DASHBOARD)        -->
+    <!-- ======================================================= -->
+    <section id="view-dashboard" class="space-y-6 fade-in">
+      
+      <!-- ADUN / Constituency Hero Banner (Editable Profile) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-800 to-slate-950 text-amber-400 flex flex-col items-center justify-center font-extrabold text-xl shadow-inner border-2 border-amber-500 shrink-0">
+            <span>N.06</span>
+            <span class="text-[10px] tracking-widest text-white font-semibold">PALONG</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="heroAdunName" class="text-lg sm:text-xl font-extrabold text-slate-900">Pejabat ADUN N.06 Palong</h2>
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-red-100 text-red-800 border border-red-200">DUN N.06 Palong</span>
+              <button id="editConstituencyProfileBtn" onclick="openConstituencyModal()" class="text-xs font-bold text-amber-700 hover:text-amber-800 hover:underline flex items-center gap-1">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>Kemaskini Profil</span>
+              </button>
+            </div>
+            <p id="heroOfficeLocation" class="text-xs sm:text-sm text-slate-600 mt-0.5">Parlimen P.127 Jempol, Negeri Sembilan Darul Khusus • Pusat Khidmat Rakyat DUN N.06 Palong</p>
+            <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-500">
+              <span><strong class="text-slate-800">9</strong> Gugusan FELDA</span>
+              <span>•</span>
+              <span><strong id="heroTotalPop" class="text-slate-800">0</strong> Anggaran Penduduk</span>
+              <span>•</span>
+              <span><strong id="heroTotalVoters" class="text-slate-800">0</strong> Pengundi Berdaftar</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="heroActionButtons" class="flex flex-wrap gap-2 w-full md:w-auto">
+          <!-- Populated dynamically based on role -->
+        </div>
+      </div>
+
+      <!-- CONFIDENTIAL BUDGET MINI-WIDGET (STRICTLY ADUN & ADMIN ONLY) -->
+      <div id="dashboardSecretBudgetWidget" class="hidden bg-gradient-to-r from-slate-950 via-slate-900 to-red-950 text-white rounded-2xl p-5 shadow-md border border-amber-500/40">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] uppercase tracking-wider">
+                <i class="fa-solid fa-lock mr-1"></i>SULIT • ADUN & ADMIN
+              </span>
+              <h3 class="font-bold text-sm sm:text-base text-amber-300" data-i18n="secretWidgetTitle">Ringkasan Bajet & Peruntukan Semasa</h3>
+            </div>
+            <p class="text-xs text-slate-300">Paparan kewangan ini disembunyikan sepenuhnya daripada Penghulu dan Portal Penduduk.</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 lg:max-w-2xl">
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+              <p class="text-[10px] uppercase text-slate-300 font-semibold">Peruntukan Tahunan</p>
+              <p id="miniBudgetTotal" class="text-sm sm:text-base font-extrabold text-white mt-0.5">RM 0</p>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+              <p class="text-[10px] uppercase text-slate-300 font-semibold">Diluluskan</p>
+              <p id="miniBudgetApproved" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">RM 0</p>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+              <p class="text-[10px] uppercase text-slate-300 font-semibold">Menunggu Kelulusan</p>
+              <p id="miniBudgetPending" class="text-sm sm:text-base font-extrabold text-amber-400 mt-0.5">RM 0</p>
+            </div>
+            <div class="bg-amber-500/20 rounded-xl p-3 border border-amber-400/50">
+              <p class="text-[10px] uppercase text-amber-300 font-bold">Baki Semasa</p>
+              <p id="miniBudgetBalance" class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5">RM 0</p>
+            </div>
+          </div>
+
+          <button onclick="switchTab('bajet')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs whitespace-nowrap shadow transition">
+            Buka Bilik Kebal Bajet →
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Operational KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-i18n="kpiPop">Jumlah Penduduk</p>
+              <h3 id="kpiTotalPopVal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</h3>
+              <p class="text-xs text-slate-500 mt-1"><span id="kpiTotalVotersVal" class="font-bold text-amber-700">0</span> Pengundi Berdaftar</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <i class="fa-solid fa-users text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+            <span>9 Gugusan FELDA</span>
+            <button onclick="switchTab('kampung')" class="font-semibold text-amber-700 hover:underline">Kemaskini Data →</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-i18n="kpiTotalIssues">Jumlah Aduan</p>
+              <h3 id="kpiTotalIssuesVal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</h3>
+              <p class="text-xs text-slate-500 mt-1"><span id="kpiNewIssuesVal" class="font-bold text-red-600">0</span> aduan baharu diterima</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center">
+              <i class="fa-solid fa-circle-exclamation text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-xs">
+            <span class="text-slate-500">Rekod DUN Palong</span>
+            <button onclick="filterAndGoToAduan('Baharu')" class="font-semibold text-red-700 hover:underline">Lihat Baharu →</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-i18n="kpiInProgress">Dalam Tindakan</p>
+              <h3 id="kpiProgressVal" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+              <p class="text-xs text-slate-500 mt-1">Seliaan Penghulu & Agensi</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <i class="fa-solid fa-helmet-safety text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-xs">
+            <span class="text-slate-500">SAINS / TNB / FELDA / JKR</span>
+            <button onclick="filterAndGoToAduan('Dalam Tindakan')" class="font-semibold text-amber-700 hover:underline">Semak →</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-i18n="kpiSolved">Selesai</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <h3 id="kpiSolvedVal" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</h3>
+                <span id="kpiSolvedPct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0%</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Kadar penyelesaian semasa</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i class="fa-solid fa-circle-check text-lg"></i>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-xs">
+            <span class="text-slate-500">Rekod diselesaikan</span>
+            <button onclick="filterAndGoToAduan('Selesai')" class="font-semibold text-emerald-700 hover:underline">Arkib →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Urgent Issues + Penghulu Quick-Contact List -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left 7 Cols: Recent & Urgent Issues -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Aduan Terkini & Keutamaan Tinggi</h3>
+                <p class="text-xs text-slate-500">Klik pada mana-mana aduan untuk mengemaskini status atau memberi catatan</p>
+              </div>
+              <button onclick="switchTab('aduan')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                Semua Aduan →
+              </button>
+            </div>
+            <div id="dashboardUrgentIssuesList" class="divide-y divide-slate-100"></div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Penghulu Quick-Contact List -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Talian Pantas Penghulu (9 Zon)</h3>
+                <p class="text-xs text-slate-500">Ketua Kampung / Pengerusi JPKKP setiap gugusan</p>
+              </div>
+              <button onclick="switchTab('kampung')" class="text-xs font-bold text-red-800 hover:underline">Urus Direktori</button>
+            </div>
+            <div id="dashboardPenghuluQuickList" class="divide-y divide-slate-100 max-h-[430px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 2: KAMPUNG & PENGHULU DIRECTORY (9 ZONES)           -->
+    <!-- ======================================================= -->
+    <section id="view-kampung" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Direktori 9 Gugusan FELDA & Penghulu (N.06 Palong)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Paparan profil setiap gugusan. YB ADUN & Admin boleh mengemaskini maklumat Penghulu, bilangan penduduk/pengundi dan kemudahan awam.</p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <input type="text" id="searchKampungInput" oninput="renderKampungDirectory()" placeholder="Cari kampung atau nama Penghulu..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-3 text-xs"></i>
+        </div>
+      </div>
+
+      <div id="kampungCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 3: PENGURUSAN ADUAN PENDUDUK (RESIDENT ISSUES)      -->
+    <!-- ======================================================= -->
+    <section id="view-aduan" class="hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Pengurusan Aduan & Masalah Penduduk</h2>
+            <p class="text-xs text-slate-500">Pantau kemajuan tindakan dari peringkat 'Baharu' hingga 'Selesai'</p>
+          </div>
+          <button onclick="openNewIssueModal()" class="px-4 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold flex items-center gap-2 self-start sm:self-auto shadow-sm transition">
+            <i class="fa-solid fa-plus text-amber-400"></i>
+            <span>Lapor Aduan Baharu</span>
+          </button>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+          <div class="relative">
+            <input type="text" id="filterIssueSearch" oninput="renderAduanList()" placeholder="Cari ID, tajuk, pengadu..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-2.5 text-xs"></i>
+          </div>
+
+          <select id="filterIssueKampung" onchange="renderAduanList()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">Semua Gugusan / Kampung (9 Zon)</option>
+          </select>
+
+          <select id="filterIssueCategory" onchange="renderAduanList()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">Semua Kategori Masalah</option>
+            <option value="Infrastruktur & Jalan">Infrastruktur & Jalan</option>
+            <option value="Kebajikan & Bantuan">Kebajikan & Bantuan</option>
+            <option value="Bekalan Air & Elektrik">Bekalan Air & Elektrik</option>
+            <option value="Pertanian & Sawit">Pertanian & Sawit</option>
+            <option value="Kesihatan & Komuniti">Kesihatan & Komuniti</option>
+          </select>
+
+          <select id="filterIssueStatus" onchange="renderAduanList()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">Semua Status Aduan</option>
+            <option value="Baharu">Baharu</option>
+            <option value="Dalam Tindakan">Dalam Tindakan</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="aduanCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 4: ARAHAN & MEMO ADUN (DIRECTIVES TO PENGHULU)      -->
+    <!-- ======================================================= -->
+    <section id="view-arahan" class="hidden space-y-6 fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Directive Composer (Visible to ADUN & Admin) -->
+        <div id="directiveComposerCard" class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 h-fit">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-red-100 text-red-800 flex items-center justify-center">
+              <i class="fa-solid fa-paper-plane"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Hantar Arahan / Memo Rasmi</h3>
+              <p class="text-xs text-slate-500">Hebahan terus kepada Penghulu & JPKKP kawasan</p>
+            </div>
+          </div>
+
+          <form onsubmit="submitDirective(event)" class="space-y-3.5 text-xs sm:text-sm">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Penerima (Penghulu / Zon)</label>
+              <select id="directiveTargetSelect" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tahap Keutamaan</label>
+              <select id="directiveUrgencySelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="Segera (24 Jam)">Segera (Tindakan 24 Jam)</option>
+                <option value="Mingguan">Laporan Mingguan JPKKP</option>
+                <option value="Makluman Program">Makluman Program / Lawatan YB</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tajuk Arahan</label>
+              <input type="text" id="directiveTitleInput" required placeholder="Nyatakan tajuk arahan rasmi..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Butiran Arahan & Tindakan</label>
+              <textarea id="directiveBodyInput" rows="4" required placeholder="Nyatakan tindakan yang perlu dilaksanakan oleh Penghulu..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-xs sm:text-sm shadow transition">
+              Hantar Arahan kepada Penghulu
+            </button>
+          </form>
+        </div>
+
+        <!-- Directives Log & Penghulu Acknowledgment -->
+        <div id="directivesLogColumn" class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Log Arahan YB ADUN & Pengesahan Penghulu</h3>
+              <p class="text-xs text-slate-500">Penghulu mengesahkan penerimaan arahan melalui butang 'Sahkan Terima'</p>
+            </div>
+            <span id="directiveCountBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs">0 Arahan</span>
+          </div>
+
+          <div id="directivesListContainer" class="space-y-3"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 5: BAJET & PERUNTUKAN ADUN (STRICTLY SULIT)         -->
+    <!-- Rendered & Accessible ONLY when role === 'adun' or 'admin' -->
+    <!-- ======================================================= -->
+    <section id="view-bajet" class="hidden space-y-6 fade-in">
+      
+      <!-- SECURITY LOCK SCREEN -->
+      <div id="budgetPinLockScreen" class="hidden bg-slate-950 text-white rounded-3xl p-8 sm:p-12 shadow-2xl border-2 border-amber-500/50 text-center max-w-lg mx-auto my-6">
+        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-400 flex items-center justify-center mx-auto mb-4">
+          <i class="fa-solid fa-lock text-2xl"></i>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-red-900/80 border border-red-700 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+          Kunci Keselamatan Sulit • N.06 Palong
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold mt-3">Paparan Peruntukan ADUN Dikunci</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+          Modul kewangan dan baucar peruntukan ini dikunci bagi melindungi kerahsiaan maklumat semasa lawatan lapangan bersama Penghulu atau orang awam.
+        </p>
+
+        <form onsubmit="unlockBudgetVault(event)" class="mt-6 space-y-3 max-w-xs mx-auto">
+          <div>
+            <label class="block text-xs font-semibold text-amber-400 mb-1.5">Masukkan PIN Keselamatan (4 Digit)</label>
+            <input type="password" id="budgetPinInput" maxlength="4" inputmode="numeric" placeholder="••••" required class="w-full text-center tracking-[0.6em] text-xl font-extrabold py-3 px-4 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+          <p id="budgetPinError" class="hidden text-xs font-bold text-red-400">PIN salah. Sila cuba lagi.</p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition">
+            <i class="fa-solid fa-unlock-keyhole mr-1.5"></i>Buka Kunci Bilik Kebal
+          </button>
+        </form>
+      </div>
+
+      <!-- UNLOCKED CONFIDENTIAL BUDGET VAULT CONTENT -->
+      <div id="budgetVaultContent" class="space-y-6">
+        
+        <!-- Confidential Vault Header Bar -->
+        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-red-950 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-amber-500/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">
+                <i class="fa-solid fa-shield-halved mr-1"></i>SULIT • KHAS YB ADUN & ADMIN
+              </span>
+              <span id="budgetRoleAuthorityBadge" class="px-2.5 py-0.5 rounded bg-white/10 text-amber-300 font-semibold text-xs border border-white/15">
+                Kuasa Kelulusan Penuh (YB ADUN)
+              </span>
+            </div>
+            <h2 class="text-lg sm:text-2xl font-extrabold mt-2 text-white">Pengurusan Peruntukan & Bajet ADUN N.06 Palong</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Peruntukan Khas ADUN, Projek Kecil Luar Bandar & Tabung Kebajikan Rakyat</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Change PIN Button -->
+            <button onclick="openChangePinModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold flex items-center gap-2 transition" title="Tukar PIN Keselamatan">
+              <i class="fa-solid fa-key text-amber-400"></i>
+              <span>Tukar PIN</span>
+            </button>
+
+            <!-- 1-Click Security Lock Button -->
+            <button onclick="lockBudgetVault()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/40 text-xs font-bold flex items-center gap-2 transition" title="Kunci paparan bajet serta-merta">
+              <i class="fa-solid fa-lock"></i>
+              <span>Kunci Paparan</span>
+            </button>
+
+            <!-- Adjust Ceiling Button -->
+            <button onclick="openCeilingModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold flex items-center gap-2 transition">
+              <i class="fa-solid fa-sliders"></i>
+              <span>Laraskan Siling</span>
+            </button>
+
+            <!-- Add New Voucher Button -->
+            <button onclick="openNewVoucherModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow transition">
+              <i class="fa-solid fa-plus"></i>
+              <span>Rekod Peruntukan / Baucar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Setup Guide Banner when Ceilings are RM 0 -->
+        <div id="budgetSetupNoticeBanner" class="hidden bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-950">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-circle-info text-amber-600 text-lg"></i>
+            <div class="text-xs sm:text-sm">
+              <p class="font-extrabold">Siling Peruntukan Tahunan Belum Ditetapkan (RM 0)</p>
+              <p class="text-xs text-amber-900">Sila klik butang <strong>Laraskan Siling</strong> untuk memasukkan jumlah peruntukan tahunan bagi 4 tabung utama DUN N.06 Palong.</p>
+            </div>
+          </div>
+          <button onclick="openCeilingModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs whitespace-nowrap shadow-xs">
+            Tetapkan Siling Sekarang
+          </button>
+        </div>
+
+        <!-- Low Balance Warning Alert (Shown automatically when ceiling > 0 and balance < 20%) -->
+        <div id="lowBalanceWarningBanner" class="hidden bg-red-50 border-l-4 border-red-700 p-4 rounded-r-2xl flex items-center gap-3 text-red-900">
+          <i class="fa-solid fa-triangle-exclamation text-red-700 text-lg"></i>
+          <div class="text-xs sm:text-sm">
+            <p class="font-extrabold">Amaran Baki Peruntukan Rendah (&lt; 20%)</p>
+            <p class="text-xs text-red-800">Baki peruntukan tahunan DUN N.06 Palong semakin terhad. Sila semak keutamaan kelulusan baucar baharu.</p>
+          </div>
+        </div>
+
+        <!-- Top 4 Financial KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1: Total Annual Allocation -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Jumlah Peruntukan Tahunan</p>
+                <h3 id="kpiBudgetTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">RM 0</h3>
+                <p class="text-[11px] text-slate-500 mt-1">Gabungan 4 Tabung Utama DUN</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center">
+                <i class="fa-solid fa-sack-dollar"></i>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
+              <span>Tetapan Siling</span>
+              <button onclick="openCeilingModal()" class="font-bold text-red-800 hover:underline">Ubah Siling →</button>
+            </div>
+          </div>
+
+          <!-- Card 2: Approved & Disbursed -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Diluluskan & Dibelanjakan</p>
+                <h3 id="kpiBudgetApproved" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">RM 0</h3>
+                <p class="text-[11px] text-slate-500 mt-1"><span id="kpiBudgetApprovedCount" class="font-bold text-emerald-700">0</span> baucar diluluskan YB</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-[11px]">
+              <span class="text-slate-500">Kadar Penggunaan</span>
+              <span id="kpiBudgetUtilPct" class="font-extrabold text-emerald-700">0%</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Pending ADUN Approval -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Menunggu Kelulusan ADUN</p>
+                <h3 id="kpiBudgetPending" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">RM 0</h3>
+                <p class="text-[11px] text-slate-500 mt-1"><span id="kpiBudgetPendingCount" class="font-bold text-amber-700">0</span> permohonan dalam proses</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i class="fa-solid fa-hourglass-half"></i>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between text-[11px]">
+              <span class="text-slate-500">Komitmen Rizab</span>
+              <button onclick="filterVouchersByStatus('Menunggu Kelulusan ADUN')" class="font-bold text-amber-700 hover:underline">Semak Baucar →</button>
+            </div>
+          </div>
+
+          <!-- Card 4: Current Available Balance -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-amber-400">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Baki Peruntukan Semasa</p>
+                <h3 id="kpiBudgetBalance" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">RM 0</h3>
+                <p class="text-[11px] text-slate-500 mt-1">Selepas tolak kelulusan & komitmen</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center">
+                <i class="fa-solid fa-wallet"></i>
+              </div>
+            </div>
+            <!-- Dynamic Utilization Bar -->
+            <div class="mt-3 pt-2 border-t border-slate-100">
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="kpiBalanceProgressBar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Row: 4 Budget Categories + Equitable Allocation by Village -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left 5 Cols: Pecahan Bajet Mengikut Kategori (4 Funds) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-bold text-slate-900 text-base">Pecahan Bajet Mengikut Kategori</h3>
+                <button onclick="openCeilingModal()" class="text-xs font-bold text-red-800 hover:underline">Laraskan Siling</button>
+              </div>
+              <p class="text-xs text-slate-500 mb-4">Pemantauan siling 4 tabung utama peruntukan DUN Palong</p>
+
+              <div id="budgetCategoryBreakdownList" class="space-y-4"></div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+              <span>* Termasuk jumlah menunggu kelulusan ADUN</span>
+              <span class="font-bold text-slate-700">Audit Dalaman</span>
+            </div>
+          </div>
+
+          <!-- Right 7 Cols: Taburan Peruntukan Mengikut Kampung (Equitable Distribution Tracker) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+              <h3 class="font-bold text-slate-900 text-base">Taburan Peruntukan Mengikut Kampung (9 Zon FELDA)</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold w-fit">Pemantauan Keseimbangan Kawasan</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Perbandingan perbelanjaan diluluskan vs permohonan menunggu kelulusan bagi setiap gugusan</p>
+
+            <div id="villageBudgetDistributionList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Section: Rekod Baucar & Perbelanjaan (Expense & Allocation Ledger) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Rekod Baucar & Perbelanjaan Peruntukan ADUN</h3>
+              <p class="text-xs text-slate-500">Senarai baucar bayaran, bantuan kebajikan & projek kecil kampung berserta pautan aduan rakyat</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportBudgetCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-csv text-emerald-700"></i>
+                <span>Eksport Laporan CSV</span>
+              </button>
+              <button onclick="openNewVoucherModal()" class="px-3.5 py-2 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+                <i class="fa-solid fa-plus text-amber-400"></i>
+                <span>+ Rekod Peruntukan / Baucar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Voucher Filters -->
+          <div class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <select id="filterVoucherKampung" onchange="renderVoucherLedger()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">Semua Gugusan / Kampung (9 Zon)</option>
+            </select>
+
+            <select id="filterVoucherCategory" onchange="renderVoucherLedger()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">Semua Kategori Dana (4 Tabung)</option>
+              <option value="Infrastruktur & Projek Kecil Kampung">Infrastruktur & Projek Kecil Kampung</option>
+              <option value="Kebajikan Penduduk & Asnaf">Kebajikan Penduduk & Asnaf</option>
+              <option value="Pendidikan, Belia & Sukan">Pendidikan, Belia & Sukan</option>
+              <option value="Tabung Kecemasan & Bencana">Tabung Kecemasan & Bencana</option>
+            </select>
+
+            <select id="filterVoucherStatus" onchange="renderVoucherLedger()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="ALL">Semua Status Baucar</option>
+              <option value="Menunggu Kelulusan ADUN">Menunggu Kelulusan ADUN</option>
+              <option value="Diluluskan">Diluluskan</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+
+          <!-- Ledger Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-3 px-4 font-bold">No. Baucar & Tarikh</th>
+                  <th class="py-3 px-4 font-bold">Tujuan & Penerima / Kontraktor</th>
+                  <th class="py-3 px-4 font-bold">Kampung & Kategori Dana</th>
+                  <th class="py-3 px-4 font-bold">Pautan Aduan</th>
+                  <th class="py-3 px-4 font-bold text-right">Jumlah (RM)</th>
+                  <th class="py-3 px-4 font-bold">Status Kelulusan</th>
+                  <th class="py-3 px-4 font-bold text-right">Tindakan YB ADUN</th>
+                </tr>
+              </thead>
+              <tbody id="voucherLedgerTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- FOOTER WITH DATA BACKUP / RESTORE / CLEAR                 -->
+  <!-- ========================================================= -->
+  <footer class="bg-slate-950 text-slate-400 text-xs py-5 px-4 mt-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>© Pusat Khidmat Rakyat DUN N.06 Palong, Parlimen Jempol, Negeri Sembilan Darul Khusus.</p>
+      <div class="flex items-center gap-3">
+        <span class="text-slate-500">e-DUN Palong • Edisi Produksi</span>
+        <button id="footerDataMgmtBtn" onclick="openModal('dataMgmtModal')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 text-amber-400 hover:text-slate-950 font-semibold border border-slate-700 transition">
+          <i class="fa-solid fa-database mr-1"></i>Sandaran & Tetapan Data
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE-OVER DRAWER: PROFIL KAMPUNG & SENARAI ADUAN KAMPUNG -->
+  <!-- ========================================================= -->
+  <div id="kampungDrawerOverlay" onclick="closeKampungDrawer()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+  <aside id="kampungDrawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="ns-banner-gradient text-white p-5 sm:p-6 flex items-start justify-between gap-4 shrink-0">
+      <div>
+        <span id="kdZoneBadge" class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full bg-amber-500 text-slate-950">ZON 01</span>
+        <h3 id="kdTitle" class="text-lg sm:text-xl font-extrabold mt-1.5">Gugusan FELDA Palong 3</h3>
+        <p class="text-xs text-slate-300 mt-0.5">DUN N.06 Palong • Parlimen P.127 Jempol</p>
+      </div>
+      <button onclick="closeKampungDrawer()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
+      <!-- Penghulu Contact Card -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-red-800 text-amber-300 font-extrabold flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Penghulu / Pengerusi JPKKP</span>
+            <h4 id="kdPenghuluName" class="font-bold text-slate-900 text-sm sm:text-base">Belum Ditetapkan</h4>
+            <p id="kdPenghuluPhone" class="text-xs text-slate-600 font-medium">-</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="kdEditBtn" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-pen"></i>
+            <span>Kemaskini</span>
+          </button>
+          <button id="kdWhatsappBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>WhatsApp</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Demographics Grid -->
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <p class="text-[11px] text-slate-500">Penduduk</p>
+          <p id="kdPop" class="font-extrabold text-slate-900 text-base mt-0.5">0</p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <p class="text-[11px] text-slate-500">Pengundi</p>
+          <p id="kdVoters" class="font-extrabold text-slate-900 text-base mt-0.5">0</p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <p class="text-[11px] text-slate-500">Aduan Aktif</p>
+          <p id="kdActiveIssues" class="font-extrabold text-red-700 text-base mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Confidential Village Budget Summary inside Drawer (ADUN & Admin ONLY) -->
+      <div id="kdSecretBudgetBox" class="hidden bg-slate-950 text-white rounded-2xl p-4 border border-amber-500/40">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+            <i class="fa-solid fa-lock mr-1"></i>SULIT • Peruntukan Disalurkan ke Kampung Ini
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <p class="text-slate-300 text-[11px]">Diluluskan YB ADUN</p>
+            <p id="kdSecretApproved" class="font-extrabold text-emerald-400 text-sm mt-0.5">RM 0</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <p class="text-slate-300 text-[11px]">Menunggu Kelulusan</p>
+            <p id="kdSecretPending" class="font-extrabold text-amber-400 text-sm mt-0.5">RM 0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Public Facilities -->
+      <div>
+        <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Kemudahan Awam & Institusi</h5>
+        <div id="kdFacilities" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Village Issues List -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-700">Senarai Aduan Kampung Ini</h5>
+          <button id="kdAddIssueBtn" class="text-xs font-bold text-red-700 hover:underline">+ Lapor Aduan Di Sini</button>
+        </div>
+        <div id="kdIssuesList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- MODAL A: DETAIL ADUAN & KEMASKINI TINDAKAN                -->
+  <!-- ========================================================= -->
+  <div id="issueDetailModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+      <div class="bg-slate-950 text-white p-5 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="idModalCode" class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-xs">#ADU-001</span>
+            <span id="idModalCategory" class="text-xs text-slate-300">Kategori</span>
+            <span id="idModalSecretBudgetBadge" class="hidden px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">
+              <i class="fa-solid fa-circle-check mr-1"></i>Peruntukan Diluluskan
+            </span>
+          </div>
+          <h3 id="idModalTitle" class="text-lg font-bold mt-1.5">Tajuk Aduan</h3>
+        </div>
+        <button onclick="closeModal('issueDetailModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 max-h-[78vh] overflow-y-auto text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500 font-medium">Status:</span>
+            <span id="idModalStatusBadge"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500 font-medium">Keutamaan:</span>
+            <span id="idModalPriorityBadge"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+          <div>
+            <p class="text-[11px] text-slate-400 uppercase font-semibold">Lokasi / Gugusan</p>
+            <p id="idModalKampung" class="font-bold text-slate-800 mt-0.5">-</p>
+            <p id="idModalPenghulu" class="text-xs text-slate-500 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-400 uppercase font-semibold">Pengadu</p>
+            <p id="idModalReporter" class="font-bold text-slate-800 mt-0.5">-</p>
+            <p id="idModalDate" class="text-xs text-slate-500 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Huraian Masalah</h4>
+          <p id="idModalDesc" class="text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Confidential Linked Vouchers Box (ADUN & Admin ONLY) -->
+        <div id="idModalLinkedVouchersBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase text-amber-900">
+              <i class="fa-solid fa-lock mr-1"></i>SULIT • Baucar Peruntukan Dipautkan
+            </span>
+            <button type="button" onclick="openNewVoucherFromIssue()" class="text-xs font-bold text-red-800 hover:underline">
+              + Pautkan Baucar Baharu
+            </button>
+          </div>
+          <div id="idModalLinkedVouchersList" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <!-- Update Controls (Hidden for Public Resident role) -->
+        <div id="idModalManagementSection" class="border-t border-slate-200 pt-4 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-red-800">Kemaskini Status & Catatan Rasmi</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Status Aduan</label>
+              <select id="idModalStatusSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <option value="Baharu">Baharu</option>
+                <option value="Dalam Tindakan">Dalam Tindakan</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tahap Keutamaan</label>
+              <select id="idModalPrioritySelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <option value="Kritikal">Kritikal</option>
+                <option value="Tinggi">Tinggi</option>
+                <option value="Sederhana">Sederhana</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tambah Catatan Tindakan / Arahan Penghulu</label>
+            <textarea id="idModalNewNote" rows="2" placeholder="Masukkan tindakan susulan..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="saveIssueUpdate()" class="px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold shadow transition">
+              Simpan Kemaskini
+            </button>
+          </div>
+        </div>
+
+        <!-- Notes History -->
+        <div class="border-t border-slate-200 pt-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Rekod Catatan & Tindakan</h4>
+          <div id="idModalNotesList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL B: LAPOR ADUAN BAHARU (NEW ISSUE MODAL)             -->
+  <!-- ========================================================= -->
+  <div id="newIssueModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+      <div class="ns-banner-gradient text-white p-5 flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] uppercase">Portal Aduan Rakyat N.06 Palong</span>
+          <h3 class="text-lg font-extrabold mt-1">Lapor Aduan / Masalah Penduduk</h3>
+        </div>
+        <button onclick="closeModal('newIssueModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitNewIssue(event)" class="p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Gugusan / Kampung *</label>
+            <select id="newIssueKampungSelect" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kategori Masalah *</label>
+            <select id="newIssueCategorySelect" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+              <option value="Infrastruktur & Jalan">Infrastruktur & Jalan</option>
+              <option value="Kebajikan & Bantuan">Kebajikan & Bantuan</option>
+              <option value="Bekalan Air & Elektrik">Bekalan Air & Elektrik</option>
+              <option value="Pertanian & Sawit">Pertanian & Sawit</option>
+              <option value="Kesihatan & Komuniti">Kesihatan & Komuniti</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nama Pengadu *</label>
+            <input type="text" id="newIssueReporterInput" required placeholder="Nama penuh pengadu" class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">No. Telefon (WhatsApp) *</label>
+            <input type="tel" id="newIssuePhoneInput" required placeholder="01X-XXX XXXX" class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tahap Keutamaan</label>
+          <select id="newIssuePrioritySelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+            <option value="Sederhana">Sederhana</option>
+            <option value="Tinggi">Tinggi</option>
+            <option value="Kritikal">Kritikal (Kecemasan / Bahaya Keselamatan)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tajuk Ringkas Aduan *</label>
+          <input type="text" id="newIssueTitleInput" required placeholder="Nyatakan tajuk ringkas masalah" class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Huraian & Lokasi Spesifik *</label>
+          <textarea id="newIssueDescInput" rows="3" required placeholder="Nyatakan butiran lengkap dan lokasi tepat..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('newIssueModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shadow">Hantar Aduan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL C: REKOD PERUNTUKAN / BAUCAR BAHARU (ADUN & ADMIN)  -->
+  <!-- ========================================================= -->
+  <div id="newVoucherModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-amber-400 overflow-hidden my-8 fade-in">
+      <div class="bg-slate-950 text-white p-5 flex items-center justify-between border-b border-amber-500/40">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] uppercase">
+            <i class="fa-solid fa-lock mr-1"></i>SULIT • Kewangan ADUN N.06 Palong
+          </span>
+          <h3 class="text-lg font-extrabold mt-1">Rekod Peruntukan / Baucar Perbelanjaan</h3>
+        </div>
+        <button onclick="closeModal('newVoucherModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitNewVoucher(event)" class="p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tujuan / Tajuk Peruntukan *</label>
+          <input type="text" id="voucherTitleInput" required placeholder="Nyatakan tujuan peruntukan atau projek..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kampung / Zon FELDA *</label>
+            <select id="voucherKampungSelect" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kategori Dana *</label>
+            <select id="voucherCategorySelect" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+              <option value="Infrastruktur & Projek Kecil Kampung">Infrastruktur & Projek Kecil Kampung</option>
+              <option value="Kebajikan Penduduk & Asnaf">Kebajikan Penduduk & Asnaf</option>
+              <option value="Pendidikan, Belia & Sukan">Pendidikan, Belia & Sukan</option>
+              <option value="Tabung Kecemasan & Bencana">Tabung Kecemasan & Bencana</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Jumlah Peruntukan (RM) *</label>
+            <input type="number" id="voucherAmountInput" min="1" step="1" required placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tarikh Baucar *</label>
+            <input type="date" id="voucherDateInput" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Penerima / Kontraktor / Persatuan *</label>
+          <input type="text" id="voucherRecipientInput" required placeholder="Nama penerima atau syarikat kontraktor" class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pautkan kepada Aduan Penduduk (Pilihan)</label>
+          <select id="voucherLinkedIssueSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-amber-50/50 text-xs">
+            <option value="">-- Tiada Pautan Aduan (Peruntukan Umum / Program) --</option>
+          </select>
+          <p class="text-[11px] text-slate-500 mt-1">Jika dipautkan, lencana 'Peruntukan Diluluskan' akan dipaparkan pada aduan tersebut (hanya kelihatan kepada ADUN & Admin).</p>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600">
+          <span id="voucherWorkflowHint"></span>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('newVoucherModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white font-extrabold shadow">Simpan Baucar Peruntukan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL D: LARASKAN SILING BAJET (ADJUST ANNUAL CEILINGS)   -->
+  <!-- ========================================================= -->
+  <div id="ceilingModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+      <div class="bg-slate-950 text-white p-5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Tetapan Siling Tahunan</span>
+          <h3 class="text-lg font-extrabold mt-0.5">Laraskan Siling 4 Tabung Peruntukan</h3>
+        </div>
+        <button onclick="closeModal('ceilingModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveBudgetCeilings(event)" class="p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">1. Infrastruktur & Projek Kecil Kampung (RM)</label>
+          <input type="number" id="ceilInfraInput" min="0" step="100" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">2. Kebajikan Penduduk & Asnaf (RM)</label>
+          <input type="number" id="ceilWelfareInput" min="0" step="100" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">3. Pendidikan, Belia & Sukan (RM)</label>
+          <input type="number" id="ceilYouthInput" min="0" step="100" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">4. Tabung Kecemasan & Bencana (RM)</label>
+          <input type="number" id="ceilDisasterInput" min="0" step="100" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('ceilingModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shadow">Simpan Siling Baharu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL E: KEMASKINI PROFIL KAMPUNG & PENGHULU              -->
+  <!-- ========================================================= -->
+  <div id="editKampungModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+      <div class="ns-banner-gradient text-white p-5 flex items-center justify-between">
+        <div>
+          <span id="ekZoneLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">ZON</span>
+          <h3 id="ekTitle" class="text-lg font-extrabold mt-0.5">Kemaskini Maklumat Kampung & Penghulu</h3>
+        </div>
+        <button onclick="closeModal('editKampungModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveKampungDetails(event)" class="p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm">
+        <input type="hidden" id="ekKampungId" />
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Penghulu / Ketua Kampung / Pengerusi JPKKP</label>
+          <input type="text" id="ekPenghuluInput" placeholder="Masukkan nama penuh Penghulu..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">No. Telefon / WhatsApp Rasmi</label>
+          <input type="tel" id="ekPhoneInput" placeholder="01X-XXX XXXX" class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Anggaran Penduduk</label>
+            <input type="number" id="ekPopInput" min="0" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Bilangan Pengundi Berdaftar</label>
+            <input type="number" id="ekVotersInput" min="0" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Kemudahan Awam & Institusi (Asingkan dengan koma)</label>
+          <textarea id="ekFacilitiesInput" rows="2" placeholder="Cth: Masjid, SK Palong, Klinik Desa, Balai Raya JPKKP" class="w-full px-3 py-2.5 rounded-xl border border-slate-300"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('editKampungModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white font-extrabold shadow">Simpan Profil Kampung</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL F: KEMASKINI PROFIL KAWASAN DUN N.06 PALONG         -->
+  <!-- ========================================================= -->
+  <div id="constituencyModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+      <div class="ns-banner-gradient text-white p-5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Tetapan Rasmi Pejabat DUN</span>
+          <h3 class="text-lg font-extrabold mt-0.5">Profil ADUN & Pusat Khidmat N.06 Palong</h3>
+        </div>
+        <button onclick="closeModal('constituencyModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveConstituencyProfile(event)" class="p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama / Gelaran YB ADUN N.06 Palong</label>
+          <input type="text" id="cpAdunNameInput" required placeholder="Cth: YB ADUN N.06 Palong" class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Alamat / Lokasi Pusat Khidmat Rakyat</label>
+          <input type="text" id="cpOfficeLocationInput" required placeholder="Parlimen P.127 Jempol, Negeri Sembilan Darul Khusus" class="w-full px-3 py-2.5 rounded-xl border border-slate-300">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('constituencyModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shadow">Simpan Tetapan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL G: TUKAR PIN BILIK KEBAL BAJET                      -->
+  <!-- ========================================================= -->
+  <div id="changePinModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+      <div class="bg-slate-950 text-white p-5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Keselamatan Bilik Kebal</span>
+          <h3 class="text-lg font-extrabold mt-0.5">Tukar PIN Keselamatan (4 Digit)</h3>
+        </div>
+        <button onclick="closeModal('changePinModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveNewBudgetPin(event)" class="p-5 sm:p-6 space-y-3.5 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">PIN Semasa (4 Digit) *</label>
+          <input type="password" id="oldPinInput" maxlength="4" inputmode="numeric" required placeholder="••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold tracking-widest">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">PIN Baharu (4 Digit Nombor) *</label>
+          <input type="password" id="newPinInput" maxlength="4" pattern="\d{4}" inputmode="numeric" required placeholder="••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold tracking-widest">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('changePinModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white font-extrabold shadow">Kemaskini PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL H: SANDARAN & PENGURUSAN DATA (JSON BACKUP/RESTORE) -->
+  <!-- ========================================================= -->
+  <div id="dataMgmtModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8 fade-in">
+      <div class="bg-slate-950 text-white p-5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">GitHub Pages • Penyimpanan Tempatan</span>
+          <h3 class="text-lg font-extrabold mt-0.5">Sandaran, Pulih & Tetapan Semula Data</h3>
+        </div>
+        <button onclick="closeModal('dataMgmtModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Aplikasi ini menyimpan semua rekod secara automatik dalam pelayar anda (<code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-[11px]">localStorage</code>). Gunakan fungsi di bawah untuk memuat turun salinan sandaran penuh (<strong>JSON</strong>) atau memindahkan data antara peranti.
+        </p>
+
+        <!-- Export JSON -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">1. Muat Turun Sandaran Penuh (JSON)</h4>
+            <p class="text-[11px] text-slate-500">Simpan semua rekod kampung, penghulu, aduan, memo & bajet ke fail komputer.</p>
+          </div>
+          <button onclick="exportFullBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs whitespace-nowrap transition">
+            <i class="fa-solid fa-download mr-1"></i>Eksport JSON
+          </button>
+        </div>
+
+        <!-- Import JSON -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">2. Pulihkan Data daripada Fail JSON</h4>
+            <p class="text-[11px] text-slate-500">Muat naik fail sandaran <code class="text-[10px]">.json</code> yang pernah dieksport sebelum ini.</p>
+          </div>
+          <label class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs whitespace-nowrap cursor-pointer transition">
+            <i class="fa-solid fa-upload mr-1"></i>Import JSON
+            <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Clear / Reset to Clean State -->
+        <div class="p-4 rounded-xl bg-red-50 border border-red-200 space-y-2.5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-red-900 text-xs sm:text-sm">3. Kosongkan Semua Rekod (Tetapan Asal Bersih)</h4>
+              <p class="text-[11px] text-red-800">Memadam semua aduan, memo, baucar dan mengembalikan 9 zon FELDA kepada keadaan kosong.</p>
+            </div>
+            <button type="button" id="armClearDataBtn" onclick="armClearAllData()" class="px-3.5 py-2 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-xs whitespace-nowrap transition">
+              Kosongkan Data
+            </button>
+          </div>
+          <div id="confirmClearDataBar" class="hidden pt-2 border-t border-red-200 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-red-900">Sahkan padam semua rekod tempatan?</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="cancelClearAllData()" class="px-2.5 py-1 rounded-lg bg-white border border-red-300 text-red-900 text-xs font-semibold">Batal</button>
+              <button type="button" onclick="executeClearAllData()" class="px-3 py-1 rounded-lg bg-red-900 text-white text-xs font-extrabold">Ya, Padam Sekarang</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-950 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-500/60 flex items-center gap-3 fade-in">
+    <div class="w-8 h-8 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold shrink-0">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <p id="toastMessageText" class="text-xs font-medium leading-snug">Tindakan berjaya.</p>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC (PRODUCTION CLEAN STATE)     -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'edun_palong_prod_v1';
+
+    // 1. CLEAN PRODUCTION TEMPLATE: 9 FELDA PALONG ZONES (ZERO DEMO DATA)
+    const CLEAN_KAMPUNGS = [
+      { id: 'palong-3', zoneCode: 'ZON 01', name: 'Gugusan FELDA Palong 3', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] },
+      { id: 'palong-4', zoneCode: 'ZON 02', name: 'Gugusan FELDA Palong 4', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] },
+      { id: 'palong-5', zoneCode: 'ZON 03', name: 'Gugusan FELDA Palong 5', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] },
+      { id: 'palong-6', zoneCode: 'ZON 04', name: 'Gugusan FELDA Palong 6', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] },
+      { id: 'palong-7', zoneCode: 'ZON 05', name: 'Gugusan FELDA Palong 7', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] },
+      { id: 'palong-8', zoneCode: 'ZON 06', name: 'Gugusan FELDA Palong 8', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] },
+      { id: 'palong-9-11', zoneCode: 'ZON 07', name: 'Gugusan FELDA Palong 9, 10 & 11', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] },
+      { id: 'palong-12-13', zoneCode: 'ZON 08', name: 'Gugusan FELDA Palong 12 & 13', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] },
+      { id: 'palong-14-16', zoneCode: 'ZON 09', name: 'Gugusan FELDA Palong 14, 15 & 16', penghulu: '', phone: '', population: 0, voters: 0, facilities: [] }
+    ];
+
+    const CLEAN_CEILINGS = {
+      'Infrastruktur & Projek Kecil Kampung': 0,
+      'Kebajikan Penduduk & Asnaf': 0,
+      'Pendidikan, Belia & Sukan': 0,
+      'Tabung Kecemasan & Bencana': 0
+    };
+
+    const CLEAN_PROFILE = {
+      adunName: 'Pejabat ADUN N.06 Palong',
+      officeLocation: 'Parlimen P.127 Jempol, Negeri Sembilan Darul Khusus • Pusat Khidmat Rakyat DUN N.06 Palong'
+    };
+
+    // 2. APPLICATION STATE
+    let state = {
+      lang: 'ms',
+      role: 'adun', // 'adun' | 'admin' | 'penghulu' | 'penduduk'
+      activeTab: 'dashboard',
+      isBudgetLocked: false,
+      budgetPin: '2026',
+      profile: JSON.parse(JSON.stringify(CLEAN_PROFILE)),
+      kampungs: JSON.parse(JSON.stringify(CLEAN_KAMPUNGS)),
+      issues: [],
+      directives: [],
+      ceilings: JSON.parse(JSON.stringify(CLEAN_CEILINGS)),
+      vouchers: [],
+      selectedIssueId: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.profile = parsed.profile || JSON.parse(JSON.stringify(CLEAN_PROFILE));
+          state.kampungs = Array.isArray(parsed.kampungs) && parsed.kampungs.length === 9
+            ? parsed.kampungs
+            : JSON.parse(JSON.stringify(CLEAN_KAMPUNGS));
+          state.issues = Array.isArray(parsed.issues) ? parsed.issues : [];
+          state.directives = Array.isArray(parsed.directives) ? parsed.directives : [];
+          state.ceilings = parsed.ceilings || JSON.parse(JSON.stringify(CLEAN_CEILINGS));
+          state.vouchers = Array.isArray(parsed.vouchers) ? parsed.vouchers : [];
+          state.budgetPin = parsed.budgetPin || '2026';
+        }
+      } catch (err) {
+        console.error('Gagal memuatkan storan tempatan:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          profile: state.profile,
+          kampungs: state.kampungs,
+          issues: state.issues,
+          directives: state.directives,
+          ceilings: state.ceilings,
+          vouchers: state.vouchers,
+          budgetPin: state.budgetPin
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.error('Gagal menyimpan storan tempatan:', err);
+      }
+    }
+
+    // 3. JSON BACKUP / RESTORE / CLEAR FUNCTIONS
+    function exportFullBackupJSON() {
+      if (!canAccessBudget()) return;
+      const backup = {
+        app: 'e-DUN Palong (N.06)',
+        exportedAt: new Date().toISOString(),
+        data: {
+          profile: state.profile,
+          kampungs: state.kampungs,
+          issues: state.issues,
+          directives: state.directives,
+          ceilings: state.ceilings,
+          vouchers: state.vouchers
+        }
+      };
+      const dataStr = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(backup, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `Sandaran_eDUN_Palong_${new Date().toISOString().slice(0, 10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Fail sandaran penuh JSON berjaya dimuat turun.');
+    }
+
+    function importFullBackupJSON(event) {
+      if (!canAccessBudget()) return;
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const d = parsed.data || parsed;
+          if (!Array.isArray(d.kampungs) || !Array.isArray(d.issues)) {
+            showToast('Format fail JSON tidak sah untuk e-DUN Palong.');
+            return;
+          }
+          state.profile = d.profile || JSON.parse(JSON.stringify(CLEAN_PROFILE));
+          state.kampungs = d.kampungs;
+          state.issues = d.issues || [];
+          state.directives = d.directives || [];
+          state.ceilings = d.ceilings || JSON.parse(JSON.stringify(CLEAN_CEILINGS));
+          state.vouchers = d.vouchers || [];
+          saveState();
+          populateAllDropdowns();
+          renderAll();
+          closeModal('dataMgmtModal');
+          showToast('Data berjaya dipulihkan daripada fail sandaran JSON.');
+        } catch (err) {
+          showToast('Ralat membaca fail JSON. Pastikan fail tidak rosak.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function armClearAllData() {
+      document.getElementById('armClearDataBtn').classList.add('hidden');
+      document.getElementById('confirmClearDataBar').classList.remove('hidden');
+    }
+
+    function cancelClearAllData() {
+      document.getElementById('armClearDataBtn').classList.remove('hidden');
+      document.getElementById('confirmClearDataBar').classList.add('hidden');
+    }
+
+    function executeClearAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state.profile = JSON.parse(JSON.stringify(CLEAN_PROFILE));
+      state.kampungs = JSON.parse(JSON.stringify(CLEAN_KAMPUNGS));
+      state.issues = [];
+      state.directives = [];
+      state.ceilings = JSON.parse(JSON.stringify(CLEAN_CEILINGS));
+      state.vouchers = [];
+      state.isBudgetLocked = false;
+      saveState();
+      populateAllDropdowns();
+      cancelClearAllData();
+      closeModal('dataMgmtModal');
+      renderAll();
+      showToast('Semua rekod telah dikosongkan kepada keadaan bersih.');
+    }
+
+    // Helper: Strict Confidential Check
+    function canAccessBudget() {
+      return state.role === 'adun' || state.role === 'admin';
+    }
+
+    function formatRM(num) {
+      return 'RM ' + Number(num || 0).toLocaleString('en-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    function formatTodayDisplay() {
+      const months = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    // 4. BILINGUAL SUPPORT (BM / EN)
+    const translations = {
+      ms: {
+        subtitle: 'Sistem Pemantauan Kampung, Aduan & Peruntukan • Negeri Sembilan',
+        roleLabel: 'Peranan:',
+        btnDataMgmt: 'Data',
+        btnReportIssue: 'Lapor Aduan Baharu',
+        navDashboard: 'Ringkasan Eksekutif',
+        navKampung: 'Kampung & Penghulu (9 Zon)',
+        navAduan: 'Aduan Penduduk',
+        navArahan: 'Arahan & Memo ADUN',
+        navBajet: 'Bajet & Peruntukan',
+        secretWidgetTitle: 'Ringkasan Bajet & Peruntukan Semasa',
+        kpiPop: 'Jumlah Penduduk',
+        kpiTotalIssues: 'Jumlah Aduan',
+        kpiInProgress: 'Dalam Tindakan',
+        kpiSolved: 'Selesai'
+      },
+      en: {
+        subtitle: 'Village, Constituent & Budget Management System • Negeri Sembilan',
+        roleLabel: 'Role:',
+        btnDataMgmt: 'Data',
+        btnReportIssue: 'Report New Issue',
+        navDashboard: 'Executive Dashboard',
+        navKampung: 'Villages & Penghulu (9 Zones)',
+        navAduan: 'Resident Issues',
+        navArahan: 'ADUN Directives & Memos',
+        navBajet: 'Budget & Allocation',
+        secretWidgetTitle: 'Confidential Budget & Allocation Summary',
+        kpiPop: 'Total Population',
+        kpiTotalIssues: 'Total Issues',
+        kpiInProgress: 'In Progress',
+        kpiSolved: 'Resolved'
+      }
+    };
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ms' ? 'en' : 'ms';
+      const label = state.lang === 'ms' ? 'BM | EN' : 'EN | BM';
+      document.getElementById('langBadgeMobile').textContent = label;
+      document.getElementById('langBadgeDesktop').textContent = label;
+      const dict = translations[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      showToast(state.lang === 'ms' ? 'Paparan Bahasa Melayu diaktifkan' : 'Switched to English display');
+    }
+
+    // 5. STRICT ROLE-BASED ACCESS CONTROL (RBAC)
+    function switchRole(newRole) {
+      state.role = newRole;
+
+      const tabBajet = document.getElementById('tab-bajet');
+      const tabArahan = document.getElementById('tab-arahan');
+      const zoneWrap = document.getElementById('penghuluZoneWrapper');
+      const statusText = document.getElementById('roleStatusText');
+      const statusDot = document.getElementById('roleStatusDot');
+      const secretBadge = document.getElementById('confidentialQuickBadge');
+      const directiveComposer = document.getElementById('directiveComposerCard');
+      const directiveLogCol = document.getElementById('directivesLogColumn');
+      const headerDataBtn = document.getElementById('headerDataMgmtBtn');
+      const footerDataBtn = document.getElementById('footerDataMgmtBtn');
+      const editProfileBtn = document.getElementById('editConstituencyProfileBtn');
+
+      if (canAccessBudget()) {
+        tabBajet.classList.remove('hidden');
+        secretBadge.classList.remove('hidden');
+        secretBadge.classList.add('flex');
+        headerDataBtn.classList.remove('hidden');
+        footerDataBtn.classList.remove('hidden');
+        editProfileBtn.classList.remove('hidden');
+      } else {
+        tabBajet.classList.add('hidden');
+        secretBadge.classList.add('hidden');
+        secretBadge.classList.remove('flex');
+        headerDataBtn.classList.add('hidden');
+        footerDataBtn.classList.add('hidden');
+        editProfileBtn.classList.add('hidden');
+        if (state.activeTab === 'bajet') {
+          switchTab('dashboard');
+        }
+      }
+
+      if (newRole === 'adun') {
+        zoneWrap.classList.add('hidden');
+        zoneWrap.classList.remove('flex');
+        tabArahan.classList.remove('hidden');
+        directiveComposer.classList.remove('hidden');
+        directiveLogCol.classList.replace('lg:col-span-12', 'lg:col-span-7');
+        statusDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-600';
+        statusText.textContent = "Mod YB ADUN N.06 Palong: Akses penuh + Bilik Kebal Peruntukan Sulit + Kuasa Kelulusan Penuh ('Luluskan Baucar').";
+      } else if (newRole === 'admin') {
+        zoneWrap.classList.add('hidden');
+        zoneWrap.classList.remove('flex');
+        tabArahan.classList.remove('hidden');
+        directiveComposer.classList.remove('hidden');
+        directiveLogCol.classList.replace('lg:col-span-12', 'lg:col-span-7');
+        statusDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-amber-500';
+        statusText.textContent = "Mod Admin Pejabat DUN: Akses operasi penuh + Merekod baucar peruntukan untuk kelulusan YB ADUN.";
+      } else if (newRole === 'penghulu') {
+        zoneWrap.classList.remove('hidden');
+        zoneWrap.classList.add('flex');
+        tabArahan.classList.remove('hidden');
+        directiveComposer.classList.add('hidden');
+        directiveLogCol.classList.replace('lg:col-span-7', 'lg:col-span-12');
+        const z = getKampungById(document.getElementById('penghuluZoneSelect').value);
+        const pName = z.penghulu || 'Penghulu Zon';
+        statusDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-blue-600';
+        statusText.textContent = `Mod Penghulu / Ketua Kampung (${pName} - ${z.name}): Akses aduan kampung & arahan ADUN. Maklumat bajet adalah SULIT dan disembunyikan.`;
+      } else if (newRole === 'penduduk') {
+        zoneWrap.classList.add('hidden');
+        zoneWrap.classList.remove('flex');
+        tabArahan.classList.add('hidden');
+        if (state.activeTab === 'arahan') switchTab('dashboard');
+        statusDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-slate-600';
+        statusText.textContent = "Mod Portal Aduan Penduduk: Hantar aduan baharu dan semak status tindakan kampung anda.";
+      }
+
+      renderAll();
+    }
+
+    function switchTab(tabName) {
+      if (tabName === 'bajet' && !canAccessBudget()) {
+        showToast('Akses ditolak: Modul Bajet & Peruntukan hanya untuk YB ADUN dan Admin Pejabat DUN.');
+        return;
+      }
+
+      state.activeTab = tabName;
+      ['dashboard', 'kampung', 'aduan', 'arahan', 'bajet'].forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const tabEl = document.getElementById(`tab-${t}`);
+        if (!viewEl || !tabEl) return;
+
+        if (t === tabName) {
+          viewEl.classList.remove('hidden');
+          if (t === 'bajet') {
+            tabEl.classList.add('bg-amber-500', 'text-slate-950', 'shadow');
+            tabEl.classList.remove('text-amber-300', 'bg-red-950/60');
+          } else {
+            tabEl.classList.add('bg-amber-500', 'text-slate-950', 'shadow');
+            tabEl.classList.remove('text-slate-200', 'hover:bg-white/10');
+          }
+        } else {
+          viewEl.classList.add('hidden');
+          if (t === 'bajet') {
+            tabEl.classList.remove('bg-amber-500', 'text-slate-950', 'shadow');
+            tabEl.classList.add('text-amber-300', 'bg-red-950/60');
+          } else {
+            tabEl.classList.remove('bg-amber-500', 'text-slate-950', 'shadow');
+            tabEl.classList.add('text-slate-200', 'hover:bg-white/10');
+          }
+        }
+      });
+
+      renderAll();
+    }
+
+    function filterAndGoToAduan(statusFilter) {
+      document.getElementById('filterIssueStatus').value = statusFilter;
+      document.getElementById('filterIssueKampung').value = 'ALL';
+      switchTab('aduan');
+    }
+
+    // 6. BUDGET CALCULATIONS & PIN LOCK LOGIC
+    function getBudgetMetrics() {
+      const totalCeiling = Object.values(state.ceilings).reduce((acc, val) => acc + Number(val || 0), 0);
+      const approvedVouchers = state.vouchers.filter(v => v.status === 'Diluluskan');
+      const pendingVouchers = state.vouchers.filter(v => v.status === 'Menunggu Kelulusan ADUN');
+
+      const totalApproved = approvedVouchers.reduce((sum, v) => sum + Number(v.amount), 0);
+      const totalPending = pendingVouchers.reduce((sum, v) => sum + Number(v.amount), 0);
+      const currentBalance = totalCeiling - totalApproved - totalPending;
+      const utilizedPct = totalCeiling > 0 ? Math.min(100, Math.round(((totalApproved + totalPending) / totalCeiling) * 100)) : 0;
+
+      return {
+        totalCeiling,
+        approvedVouchers,
+        pendingVouchers,
+        totalApproved,
+        totalPending,
+        currentBalance,
+        utilizedPct
+      };
+    }
+
+    function lockBudgetVault() {
+      state.isBudgetLocked = true;
+      document.getElementById('budgetPinInput').value = '';
+      document.getElementById('budgetPinError').classList.add('hidden');
+      renderBudgetModule();
+      showToast('Paparan Bajet & Peruntukan telah dikunci (PIN Keselamatan aktif).');
+    }
+
+    function unlockBudgetVault(e) {
+      e.preventDefault();
+      const entered = document.getElementById('budgetPinInput').value.trim();
+      if (entered === state.budgetPin) {
+        state.isBudgetLocked = false;
+        document.getElementById('budgetPinError').classList.add('hidden');
+        renderBudgetModule();
+        showToast('Bilik Kebal Peruntukan berjaya dibuka.');
+      } else {
+        document.getElementById('budgetPinError').classList.remove('hidden');
+      }
+    }
+
+    function openChangePinModal() {
+      if (!canAccessBudget()) return;
+      document.getElementById('oldPinInput').value = '';
+      document.getElementById('newPinInput').value = '';
+      openModal('changePinModal');
+    }
+
+    function saveNewBudgetPin(e) {
+      e.preventDefault();
+      if (!canAccessBudget()) return;
+      const oldPin = document.getElementById('oldPinInput').value.trim();
+      const newPin = document.getElementById('newPinInput').value.trim();
+
+      if (oldPin !== state.budgetPin) {
+        showToast('PIN semasa tidak sepadan.');
+        return;
+      }
+      if (!/^\d{4}$/.test(newPin)) {
+        showToast('PIN baharu mestilah 4 digit nombor.');
+        return;
+      }
+
+      state.budgetPin = newPin;
+      saveState();
+      closeModal('changePinModal');
+      showToast('PIN keselamatan Bilik Kebal Peruntukan berjaya dikemaskini.');
+    }
+
+    // 7. CONSTITUENCY PROFILE EDITING
+    function openConstituencyModal() {
+      if (!canAccessBudget()) return;
+      document.getElementById('cpAdunNameInput').value = state.profile.adunName;
+      document.getElementById('cpOfficeLocationInput').value = state.profile.officeLocation;
+      openModal('constituencyModal');
+    }
+
+    function saveConstituencyProfile(e) {
+      e.preventDefault();
+      if (!canAccessBudget()) return;
+      state.profile.adunName = document.getElementById('cpAdunNameInput').value.trim() || CLEAN_PROFILE.adunName;
+      state.profile.officeLocation = document.getElementById('cpOfficeLocationInput').value.trim() || CLEAN_PROFILE.officeLocation;
+      saveState();
+      closeModal('constituencyModal');
+      renderDashboard();
+      showToast('Profil rasmi DUN N.06 Palong berjaya dikemaskini.');
+    }
+
+    // 8. RENDER TAB 1: RINGKASAN EKSEKUTIF
+    function renderDashboard() {
+      document.getElementById('heroAdunName').textContent = state.profile.adunName;
+      document.getElementById('heroOfficeLocation').textContent = state.profile.officeLocation;
+
+      const totalPop = state.kampungs.reduce((sum, k) => sum + Number(k.population || 0), 0);
+      const totalVoters = state.kampungs.reduce((sum, k) => sum + Number(k.voters || 0), 0);
+
+      document.getElementById('heroTotalPop').textContent = totalPop.toLocaleString();
+      document.getElementById('heroTotalVoters').textContent = totalVoters.toLocaleString();
+      document.getElementById('kpiTotalPopVal').textContent = totalPop.toLocaleString();
+      document.getElementById('kpiTotalVotersVal').textContent = totalVoters.toLocaleString();
+
+      // Hero Action Buttons
+      const heroBtns = document.getElementById('heroActionButtons');
+      if (canAccessBudget()) {
+        heroBtns.innerHTML = `
+          <button onclick="switchTab('bajet')" class="px-4 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-vault text-amber-400"></i>
+            <span>Urus Bajet & Peruntukan</span>
+          </button>
+          <button onclick="switchTab('arahan')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-bullhorn text-amber-400"></i>
+            <span>Arahan Penghulu</span>
+          </button>
+        `;
+      } else {
+        heroBtns.innerHTML = `
+          <button onclick="openNewIssueModal()" class="px-4 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-plus text-amber-400"></i>
+            <span>Lapor Aduan Rakyat</span>
+          </button>
+          <button onclick="switchTab('kampung')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition">
+            Direktori 9 Kampung
+          </button>
+        `;
+      }
+
+      // Confidential Budget Mini-Widget (STRICTLY ADUN & ADMIN ONLY)
+      const secretWidget = document.getElementById('dashboardSecretBudgetWidget');
+      if (canAccessBudget()) {
+        secretWidget.classList.remove('hidden');
+        const m = getBudgetMetrics();
+        document.getElementById('miniBudgetTotal').textContent = formatRM(m.totalCeiling);
+        document.getElementById('miniBudgetApproved').textContent = formatRM(m.totalApproved);
+        document.getElementById('miniBudgetPending').textContent = formatRM(m.totalPending);
+        document.getElementById('miniBudgetBalance').textContent = formatRM(m.currentBalance);
+      } else {
+        secretWidget.classList.add('hidden');
+      }
+
+      // Issue KPIs
+      const activeZone = state.role === 'penghulu' ? document.getElementById('penghuluZoneSelect').value : null;
+      const scopedIssues = activeZone ? state.issues.filter(i => i.kampungId === activeZone) : state.issues;
+
+      const total = scopedIssues.length;
+      const newCount = scopedIssues.filter(i => i.status === 'Baharu').length;
+      const progressCount = scopedIssues.filter(i => i.status === 'Dalam Tindakan').length;
+      const solvedCount = scopedIssues.filter(i => i.status === 'Selesai').length;
+      const pct = total > 0 ? Math.round((solvedCount / total) * 100) : 0;
+
+      document.getElementById('kpiTotalIssuesVal').textContent = total;
+      document.getElementById('kpiNewIssuesVal').textContent = newCount;
+      document.getElementById('kpiProgressVal').textContent = progressCount;
+      document.getElementById('kpiSolvedVal').textContent = solvedCount;
+      document.getElementById('kpiSolvedPct').textContent = `${pct}%`;
+      document.getElementById('navOpenIssuesBadge').textContent = state.issues.filter(i => i.status !== 'Selesai').length;
+
+      // Recent Urgent Issues List (Clean Empty State)
+      const urgentListEl = document.getElementById('dashboardUrgentIssuesList');
+      if (scopedIssues.length === 0) {
+        urgentListEl.innerHTML = `
+          <div class="p-8 text-center space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i class="fa-solid fa-inbox text-xl"></i>
+            </div>
+            <h4 class="font-bold text-slate-800 text-sm">Tiada Rekod Aduan Penduduk</h4>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto">Sistem berada dalam keadaan bersih. Klik butang di bawah untuk mendaftarkan aduan pertama penduduk.</p>
+            <button onclick="openNewIssueModal()" class="mt-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+              + Lapor Aduan Baharu
+            </button>
+          </div>
+        `;
+      } else {
+        const sortedIssues = [...scopedIssues].sort((a, b) => {
+          const w = { 'Baharu': 3, 'Dalam Tindakan': 2, 'Selesai': 1 };
+          return w[b.status] - w[a.status];
+        }).slice(0, 5);
+
+        urgentListEl.innerHTML = sortedIssues.map(issue => {
+          const k = getKampungById(issue.kampungId);
+          const hasApprovedVoucher = canAccessBudget() && state.vouchers.some(v => v.linkedIssueId === issue.id && v.status === 'Diluluskan');
+
+          return `
+            <div onclick="openIssueDetail('${issue.id}')" class="p-4 hover:bg-slate-50 transition cursor-pointer flex items-start justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-bold text-[10px]">${issue.id}</span>
+                  <span class="text-xs font-bold text-red-800">${k.name.replace('Gugusan ', '')}</span>
+                  <span class="text-[11px] text-slate-400">• ${issue.date}</span>
+                  ${hasApprovedVoucher ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold"><i class="fa-solid fa-check-circle mr-1"></i>Peruntukan Diluluskan</span>` : ''}
+                </div>
+                <p class="font-bold text-slate-900 text-xs sm:text-sm truncate">${issue.title}</p>
+                <p class="text-xs text-slate-500">Pengadu: ${issue.reporter} • ${issue.category}</p>
+              </div>
+              <div class="flex flex-col items-end gap-1.5 shrink-0">
+                ${getStatusBadge(issue.status)}
+                ${getPriorityBadge(issue.priority)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Penghulu Quick Contact List
+      const pListEl = document.getElementById('dashboardPenghuluQuickList');
+      pListEl.innerHTML = state.kampungs.map(k => {
+        const hasPenghulu = Boolean(k.penghulu && k.penghulu.trim());
+        return `
+          <div class="p-3.5 hover:bg-amber-50/50 transition flex items-center justify-between gap-3">
+            <div onclick="openKampungDrawer('${k.id}')" class="cursor-pointer min-w-0">
+              <p class="text-[10px] font-bold text-amber-800 uppercase">${k.zoneCode} • ${k.name.replace('Gugusan ', '')}</p>
+              <p class="font-bold ${hasPenghulu ? 'text-slate-900' : 'text-slate-400 italic'} text-xs truncate">
+                ${hasPenghulu ? k.penghulu : 'Penghulu belum ditetapkan'}
+              </p>
+              <p class="text-[11px] text-slate-500">${k.phone || 'Tiada no. telefon'}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openKampungDrawer('${k.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition">
+                ${hasPenghulu ? 'Profil' : 'Tetapkan'}
+              </button>
+              ${hasPenghulu && k.phone ? `
+                <button onclick="quickWhatsapp('${k.penghulu}', '${k.phone}', '${k.name}')" class="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition" title="WhatsApp Penghulu">
+                  <i class="fa-brands fa-whatsapp"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 9. RENDER TAB 2: KAMPUNG & PENGHULU DIRECTORY
+    function renderKampungDirectory() {
+      const q = document.getElementById('searchKampungInput').value.toLowerCase();
+      const grid = document.getElementById('kampungCardsGrid');
+
+      const filtered = state.kampungs.filter(k =>
+        k.name.toLowerCase().includes(q) ||
+        (k.penghulu || '').toLowerCase().includes(q) ||
+        k.zoneCode.toLowerCase().includes(q)
+      );
+
+      grid.innerHTML = filtered.map(k => {
+        const kIssues = state.issues.filter(i => i.kampungId === k.id);
+        const openCount = kIssues.filter(i => i.status !== 'Selesai').length;
+        const solvedCount = kIssues.filter(i => i.status === 'Selesai').length;
+        const hasPenghulu = Boolean(k.penghulu && k.penghulu.trim());
+
+        let secretVillageBudgetHtml = '';
+        if (canAccessBudget()) {
+          const vApproved = state.vouchers
+            .filter(v => v.kampungId === k.id && v.status === 'Diluluskan')
+            .reduce((s, v) => s + Number(v.amount), 0);
+          secretVillageBudgetHtml = `
+            <div class="bg-slate-900 text-white px-3 py-2 rounded-xl flex items-center justify-between text-[11px] border border-amber-500/30">
+              <span class="text-amber-300 font-semibold"><i class="fa-solid fa-lock mr-1"></i>Peruntukan Lulus:</span>
+              <span class="font-extrabold text-emerald-400">${formatRM(vApproved)}</span>
+            </div>
+          `;
+        }
+
+        const editButtonHtml = canAccessBudget()
+          ? `<button onclick="openEditKampungModal('${k.id}')" class="py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition" title="Kemaskini Maklumat Kampung & Penghulu">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 hover:border-amber-500 transition flex flex-col justify-between overflow-hidden">
+            <div>
+              <div class="p-5 bg-slate-950 text-white flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] tracking-wider">${k.zoneCode}</span>
+                  <h3 class="text-base font-extrabold mt-1.5">${k.name}</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${openCount > 0 ? 'bg-red-700 text-white' : 'bg-slate-800 text-slate-300'} shrink-0">
+                  ${openCount} Aktif
+                </span>
+              </div>
+
+              <div class="p-5 space-y-3.5">
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-red-800 text-amber-300 font-bold text-sm flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[10px] font-bold uppercase text-amber-800">Penghulu / Ketua Kampung</p>
+                      <p class="font-bold ${hasPenghulu ? 'text-slate-900' : 'text-slate-400 italic'} text-xs sm:text-sm truncate">
+                        ${hasPenghulu ? k.penghulu : 'Belum ditetapkan'}
+                      </p>
+                      <p class="text-xs text-slate-600 font-medium">${k.phone || 'Tiada no. telefon'}</p>
+                    </div>
+                  </div>
+                </div>
+
+                ${secretVillageBudgetHtml}
+
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+                    <p class="text-[10px] text-slate-400">Penduduk</p>
+                    <p class="font-bold text-slate-800 text-xs">${Number(k.population || 0).toLocaleString()}</p>
+                  </div>
+                  <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+                    <p class="text-[10px] text-slate-400">Pengundi</p>
+                    <p class="font-bold text-slate-800 text-xs">${Number(k.voters || 0).toLocaleString()}</p>
+                  </div>
+                  <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+                    <p class="text-[10px] text-slate-400">Selesai</p>
+                    <p class="font-bold text-emerald-700 text-xs">${solvedCount} Kes</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-[10px] font-bold uppercase text-slate-400 mb-1.5">Kemudahan Utama</p>
+                  <div class="flex flex-wrap gap-1">
+                    ${k.facilities && k.facilities.length > 0
+                      ? k.facilities.slice(0, 3).map(f => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">${f}</span>`).join('')
+                      : `<span class="text-[11px] text-slate-400 italic">Tiada kemudahan direkodkan</span>`
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center gap-2">
+              <button onclick="openKampungDrawer('${k.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Lihat Aduan (${kIssues.length})
+              </button>
+              ${editButtonHtml}
+              ${hasPenghulu && k.phone ? `
+                <button onclick="quickWhatsapp('${k.penghulu}', '${k.phone}', '${k.name}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition">
+                  <i class="fa-brands fa-whatsapp"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEditKampungModal(kampungId) {
+      if (!canAccessBudget()) return;
+      const k = getKampungById(kampungId);
+      document.getElementById('ekKampungId').value = k.id;
+      document.getElementById('ekZoneLabel').textContent = k.zoneCode;
+      document.getElementById('ekTitle').textContent = `Kemaskini ${k.name}`;
+      document.getElementById('ekPenghuluInput').value = k.penghulu || '';
+      document.getElementById('ekPhoneInput').value = k.phone || '';
+      document.getElementById('ekPopInput').value = k.population || 0;
+      document.getElementById('ekVotersInput').value = k.voters || 0;
+      document.getElementById('ekFacilitiesInput').value = (k.facilities || []).join(', ');
+      openModal('editKampungModal');
+    }
+
+    function saveKampungDetails(e) {
+      e.preventDefault();
+      if (!canAccessBudget()) return;
+      const id = document.getElementById('ekKampungId').value;
+      const k = getKampungById(id);
+      k.penghulu = document.getElementById('ekPenghuluInput').value.trim();
+      k.phone = document.getElementById('ekPhoneInput').value.trim();
+      k.population = Number(document.getElementById('ekPopInput').value) || 0;
+      k.voters = Number(document.getElementById('ekVotersInput').value) || 0;
+      const facRaw = document.getElementById('ekFacilitiesInput').value.trim();
+      k.facilities = facRaw ? facRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+      saveState();
+      closeModal('editKampungModal');
+      renderAll();
+      showToast(`Maklumat ${k.name} berjaya dikemaskini.`);
+    }
+
+    // Slide-Over Drawer for Kampung Details
+    function openKampungDrawer(kampungId) {
+      const k = getKampungById(kampungId);
+      const kIssues = state.issues.filter(i => i.kampungId === kampungId);
+      const openCount = kIssues.filter(i => i.status !== 'Selesai').length;
+      const hasPenghulu = Boolean(k.penghulu && k.penghulu.trim());
+
+      document.getElementById('kdZoneBadge').textContent = k.zoneCode;
+      document.getElementById('kdTitle').textContent = k.name;
+      document.getElementById('kdPenghuluName').textContent = hasPenghulu ? k.penghulu : 'Belum Ditetapkan';
+      document.getElementById('kdPenghuluPhone').textContent = k.phone ? `No. Tel: ${k.phone}` : 'Sila kemaskini maklumat Penghulu';
+      document.getElementById('kdPop').textContent = Number(k.population || 0).toLocaleString();
+      document.getElementById('kdVoters').textContent = Number(k.voters || 0).toLocaleString();
+      document.getElementById('kdActiveIssues').textContent = openCount;
+
+      const editBtn = document.getElementById('kdEditBtn');
+      if (canAccessBudget()) {
+        editBtn.classList.remove('hidden');
+        editBtn.onclick = () => {
+          closeKampungDrawer();
+          openEditKampungModal(k.id);
+        };
+      } else {
+        editBtn.classList.add('hidden');
+      }
+
+      const waBtn = document.getElementById('kdWhatsappBtn');
+      if (hasPenghulu && k.phone) {
+        waBtn.classList.remove('hidden');
+        waBtn.onclick = () => quickWhatsapp(k.penghulu, k.phone, k.name);
+      } else {
+        waBtn.classList.add('hidden');
+      }
+
+      document.getElementById('kdAddIssueBtn').onclick = () => {
+        closeKampungDrawer();
+        openNewIssueModal(k.id);
+      };
+
+      const secretBox = document.getElementById('kdSecretBudgetBox');
+      if (canAccessBudget()) {
+        secretBox.classList.remove('hidden');
+        const approvedSum = state.vouchers.filter(v => v.kampungId === kampungId && v.status === 'Diluluskan').reduce((s, v) => s + Number(v.amount), 0);
+        const pendingSum = state.vouchers.filter(v => v.kampungId === kampungId && v.status === 'Menunggu Kelulusan ADUN').reduce((s, v) => s + Number(v.amount), 0);
+        document.getElementById('kdSecretApproved').textContent = formatRM(approvedSum);
+        document.getElementById('kdSecretPending').textContent = formatRM(pendingSum);
+      } else {
+        secretBox.classList.add('hidden');
+      }
+
+      document.getElementById('kdFacilities').innerHTML = k.facilities && k.facilities.length > 0
+        ? k.facilities.map(f => `<span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium">${f}</span>`).join('')
+        : `<span class="text-xs text-slate-400 italic">Tiada kemudahan awam direkodkan lagi.</span>`;
+
+      const listEl = document.getElementById('kdIssuesList');
+      if (kIssues.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 italic bg-slate-50 p-4 rounded-xl">Tiada rekod aduan di kampung ini.</p>`;
+      } else {
+        listEl.innerHTML = kIssues.map(issue => `
+          <div onclick="closeKampungDrawer(); openIssueDetail('${issue.id}')" class="p-3.5 rounded-xl border border-slate-200 hover:border-amber-500 bg-white cursor-pointer flex items-center justify-between gap-3 transition">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-bold text-xs text-slate-900">${issue.id}</span>
+                <span class="text-[11px] text-slate-500">${issue.category}</span>
+              </div>
+              <p class="font-semibold text-xs sm:text-sm text-slate-800">${issue.title}</p>
+            </div>
+            <div class="shrink-0">${getStatusBadge(issue.status)}</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('kampungDrawerOverlay').classList.remove('hidden');
+      document.getElementById('kampungDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeKampungDrawer() {
+      document.getElementById('kampungDrawerOverlay').classList.add('hidden');
+      document.getElementById('kampungDrawer').classList.add('translate-x-full');
+    }
+
+    // 10. RENDER TAB 3: PENGURUSAN ADUAN PENDUDUK
+    function renderAduanList() {
+      const search = document.getElementById('filterIssueSearch').value.toLowerCase();
+      const kFilter = document.getElementById('filterIssueKampung').value;
+      const catFilter = document.getElementById('filterIssueCategory').value;
+      const statusFilter = document.getElementById('filterIssueStatus').value;
+
+      const container = document.getElementById('aduanCardsContainer');
+      const filtered = state.issues.filter(issue => {
+        const matchSearch = issue.title.toLowerCase().includes(search) ||
+                            issue.reporter.toLowerCase().includes(search) ||
+                            issue.id.toLowerCase().includes(search);
+        const matchK = kFilter === 'ALL' || issue.kampungId === kFilter;
+        const matchCat = catFilter === 'ALL' || issue.category === catFilter;
+        const matchStatus = statusFilter === 'ALL' || issue.status === statusFilter;
+        return matchSearch && matchK && matchCat && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200 space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i class="fa-solid fa-clipboard-check text-xl"></i>
+            </div>
+            <h4 class="font-bold text-slate-800 text-sm">Tiada Rekod Aduan Ditemui</h4>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Tiada aduan dalam senarai atau tapisan semasa. Klik butang di bawah untuk mendaftarkan aduan baharu.</p>
+            <button onclick="openNewIssueModal()" class="mt-2 px-4 py-2 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-xs transition">
+              + Lapor Aduan Baharu
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(issue => {
+        const k = getKampungById(issue.kampungId);
+        const linkedApprovedVouchers = canAccessBudget()
+          ? state.vouchers.filter(v => v.linkedIssueId === issue.id && v.status === 'Diluluskan')
+          : [];
+
+        const budgetBadgeHtml = linkedApprovedVouchers.length > 0
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold">
+              <i class="fa-solid fa-sack-dollar"></i> Peruntukan Diluluskan (${formatRM(linkedApprovedVouchers.reduce((s,v)=>s+Number(v.amount),0))})
+            </span>`
+          : '';
+
+        return `
+          <div onclick="openIssueDetail('${issue.id}')" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-amber-500 transition cursor-pointer flex flex-col justify-between gap-3.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-slate-950 text-amber-400 font-extrabold text-[11px]">${issue.id}</span>
+                  <span class="text-xs font-bold text-red-800">${k.name.replace('Gugusan ', '')}</span>
+                  ${budgetBadgeHtml}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${getPriorityBadge(issue.priority)}
+                  ${getStatusBadge(issue.status)}
+                </div>
+              </div>
+
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${issue.title}</h3>
+              <p class="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">${issue.description}</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <div>
+                <span class="font-semibold text-slate-700">${issue.reporter}</span> • <span>${issue.date}</span>
+              </div>
+              <span class="font-bold text-amber-700 hover:underline">Lihat & Tindakan →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 11. RENDER TAB 4: ARAHAN & MEMO ADUN
+    function renderDirectives() {
+      const container = document.getElementById('directivesListContainer');
+      document.getElementById('directiveCountBadge').textContent = `${state.directives.length} Arahan`;
+      const activeZone = document.getElementById('penghuluZoneSelect').value;
+
+      if (state.directives.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i class="fa-solid fa-bullhorn text-xl"></i>
+            </div>
+            <h4 class="font-bold text-slate-800 text-sm">Tiada Arahan atau Memo Direkodkan</h4>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Gunakan borang di sebelah untuk menghantar arahan rasmi atau hebahan program kepada Penghulu kawasan.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.directives.map(dir => {
+        const expected = dir.targetId === 'ALL' ? state.kampungs.length : 1;
+        const ackCount = dir.acknowledgedBy.length;
+        const isAckByCurrent = state.role === 'penghulu' && dir.acknowledgedBy.includes(activeZone);
+        const canAck = state.role === 'penghulu' && (dir.targetId === 'ALL' || dir.targetId === activeZone) && !isAckByCurrent;
+
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800">${dir.urgency}</span>
+                <span class="text-xs text-slate-400">${dir.date}</span>
+              </div>
+              <span class="text-xs font-bold ${ackCount >= expected ? 'text-emerald-700' : 'text-amber-700'}">
+                Pengesahan Penghulu: ${ackCount} / ${expected}
+              </span>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Kepada: <span class="text-slate-800">${dir.targetName}</span></p>
+              <h4 class="font-bold text-slate-900 text-base mt-0.5">${dir.title}</h4>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${dir.body}</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1">
+                ${dir.acknowledgedBy.map(zId => {
+                  const k = getKampungById(zId);
+                  return `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">✓ ${k.name.replace('Gugusan FELDA ', '')}</span>`;
+                }).join('')}
+              </div>
+              ${canAck ? `
+                <button onclick="acknowledgeDirective('${dir.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                  ✓ Sahkan Terima
+                </button>
+              ` : isAckByCurrent ? `<span class="text-xs font-bold text-emerald-700">✓ Telah Disahkan</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitDirective(e) {
+      e.preventDefault();
+      const targetId = document.getElementById('directiveTargetSelect').value;
+      const urgency = document.getElementById('directiveUrgencySelect').value;
+      const title = document.getElementById('directiveTitleInput').value.trim();
+      const body = document.getElementById('directiveBodyInput').value.trim();
+
+      let targetName = 'SEMUA PENGHULU (9 Gugusan FELDA Palong)';
+      if (targetId !== 'ALL') {
+        const k = getKampungById(targetId);
+        targetName = k.penghulu ? `${k.name} (${k.penghulu})` : k.name;
+      }
+
+      state.directives.unshift({
+        id: 'DIR-' + String(state.directives.length + 1).padStart(3, '0'),
+        targetId,
+        targetName,
+        urgency,
+        title,
+        body,
+        date: formatTodayDisplay(),
+        acknowledgedBy: []
+      });
+
+      saveState();
+      e.target.reset();
+      renderDirectives();
+      showToast('Arahan rasmi YB ADUN telah dihantar kepada Penghulu berkenaan.');
+    }
+
+    function acknowledgeDirective(dirId) {
+      const zone = document.getElementById('penghuluZoneSelect').value;
+      const dir = state.directives.find(d => d.id === dirId);
+      if (dir && !dir.acknowledgedBy.includes(zone)) {
+        dir.acknowledgedBy.push(zone);
+        saveState();
+        renderDirectives();
+        showToast('Pengesahan penerimaan arahan direkodkan.');
+      }
+    }
+
+    // 12. RENDER TAB 5: CONFIDENTIAL BUDGET VAULT (ADUN & ADMIN ONLY)
+    function renderBudgetModule() {
+      if (!canAccessBudget()) return;
+
+      const lockScreen = document.getElementById('budgetPinLockScreen');
+      const vaultContent = document.getElementById('budgetVaultContent');
+
+      if (state.isBudgetLocked) {
+        lockScreen.classList.remove('hidden');
+        vaultContent.classList.add('hidden');
+        return;
+      } else {
+        lockScreen.classList.add('hidden');
+        vaultContent.classList.remove('hidden');
+      }
+
+      const authBadge = document.getElementById('budgetRoleAuthorityBadge');
+      if (state.role === 'adun') {
+        authBadge.textContent = 'Kuasa Kelulusan Penuh (YB ADUN)';
+      } else {
+        authBadge.textContent = 'Mod Admin Pejabat DUN (Sedia Baucar & Semakan)';
+      }
+
+      const m = getBudgetMetrics();
+
+      document.getElementById('kpiBudgetTotal').textContent = formatRM(m.totalCeiling);
+      document.getElementById('kpiBudgetApproved').textContent = formatRM(m.totalApproved);
+      document.getElementById('kpiBudgetApprovedCount').textContent = m.approvedVouchers.length;
+      document.getElementById('kpiBudgetPending').textContent = formatRM(m.totalPending);
+      document.getElementById('kpiBudgetPendingCount').textContent = m.pendingVouchers.length;
+      document.getElementById('kpiBudgetBalance').textContent = formatRM(m.currentBalance);
+      document.getElementById('kpiBudgetUtilPct').textContent = `${m.utilizedPct}%`;
+
+      const bar = document.getElementById('kpiBalanceProgressBar');
+      bar.style.width = `${m.utilizedPct}%`;
+      bar.className = `h-full rounded-full transition-all duration-500 ${m.utilizedPct > 80 ? 'bg-red-600' : m.utilizedPct > 60 ? 'bg-amber-500' : 'bg-emerald-600'}`;
+
+      // Setup notice if ceiling == 0; low balance warning if ceiling > 0 and balance < 20%
+      const setupNotice = document.getElementById('budgetSetupNoticeBanner');
+      const lowWarn = document.getElementById('lowBalanceWarningBanner');
+      if (m.totalCeiling === 0) {
+        setupNotice.classList.remove('hidden');
+        lowWarn.classList.add('hidden');
+      } else {
+        setupNotice.classList.add('hidden');
+        if ((m.currentBalance / m.totalCeiling) < 0.2) {
+          lowWarn.classList.remove('hidden');
+        } else {
+          lowWarn.classList.add('hidden');
+        }
+      }
+
+      // 4 Category Breakdown
+      const catListEl = document.getElementById('budgetCategoryBreakdownList');
+      const categories = [
+        { name: 'Infrastruktur & Projek Kecil Kampung', icon: 'fa-road', color: 'bg-red-800' },
+        { name: 'Kebajikan Penduduk & Asnaf', icon: 'fa-hand-holding-heart', color: 'bg-amber-500' },
+        { name: 'Pendidikan, Belia & Sukan', icon: 'fa-graduation-cap', color: 'bg-blue-700' },
+        { name: 'Tabung Kecemasan & Bencana', icon: 'fa-kit-medical', color: 'bg-emerald-600' }
+      ];
+
+      catListEl.innerHTML = categories.map(cat => {
+        const ceiling = Number(state.ceilings[cat.name] || 0);
+        const approved = state.vouchers.filter(v => v.category === cat.name && v.status === 'Diluluskan').reduce((s, v) => s + Number(v.amount), 0);
+        const pending = state.vouchers.filter(v => v.category === cat.name && v.status === 'Menunggu Kelulusan ADUN').reduce((s, v) => s + Number(v.amount), 0);
+        const committed = approved + pending;
+        const pct = ceiling > 0 ? Math.min(100, Math.round((committed / ceiling) * 100)) : 0;
+        const bal = ceiling - committed;
+
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 font-bold text-slate-800">
+                <i class="fa-solid ${cat.icon} text-slate-600"></i>
+                <span>${cat.name}</span>
+              </div>
+              <span class="font-extrabold text-slate-900">${formatRM(committed)} <span class="text-slate-400 font-normal">/ ${formatRM(ceiling)}</span></span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${cat.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>Lulus: <strong class="text-emerald-700">${formatRM(approved)}</strong> • Proses: <strong class="text-amber-700">${formatRM(pending)}</strong></span>
+              <span>Baki: <strong class="${bal < 0 ? 'text-red-700' : 'text-slate-800'}">${formatRM(bal)}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Equitable Village Distribution Tracker across all 9 FELDA Palong zones
+      const villageDistEl = document.getElementById('villageBudgetDistributionList');
+      const maxVillageSpend = Math.max(
+        1,
+        ...state.kampungs.map(k => state.vouchers.filter(v => v.kampungId === k.id && v.status !== 'Ditolak').reduce((s, v) => s + Number(v.amount), 0))
+      );
+
+      villageDistEl.innerHTML = state.kampungs.map(k => {
+        const appAmt = state.vouchers.filter(v => v.kampungId === k.id && v.status === 'Diluluskan').reduce((s, v) => s + Number(v.amount), 0);
+        const penAmt = state.vouchers.filter(v => v.kampungId === k.id && v.status === 'Menunggu Kelulusan ADUN').reduce((s, v) => s + Number(v.amount), 0);
+        const appPct = appAmt > 0 ? Math.round((appAmt / maxVillageSpend) * 100) : 0;
+        const penPct = penAmt > 0 ? Math.round((penAmt / maxVillageSpend) * 100) : 0;
+
+        return `
+          <div class="p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70">
+            <div class="flex flex-wrap items-center justify-between gap-1 text-xs mb-1.5">
+              <span class="font-bold text-slate-800">${k.name.replace('Gugusan ', '')}</span>
+              <div class="flex items-center gap-3 text-[11px]">
+                <span class="text-emerald-700 font-bold">Lulus: ${formatRM(appAmt)}</span>
+                <span class="text-amber-700 font-bold">Menunggu: ${formatRM(penAmt)}</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden flex">
+              <div class="h-full bg-emerald-600 transition-all duration-500" style="width: ${appPct}%" title="Diluluskan: ${formatRM(appAmt)}"></div>
+              <div class="h-full bg-amber-400 transition-all duration-500" style="width: ${penPct}%" title="Menunggu Kelulusan: ${formatRM(penAmt)}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderVoucherLedger();
+    }
+
+    function filterVouchersByStatus(status) {
+      document.getElementById('filterVoucherStatus').value = status;
+      renderVoucherLedger();
+    }
+
+    function renderVoucherLedger() {
+      if (!canAccessBudget()) return;
+
+      const kFilter = document.getElementById('filterVoucherKampung').value;
+      const catFilter = document.getElementById('filterVoucherCategory').value;
+      const statusFilter = document.getElementById('filterVoucherStatus').value;
+
+      const filtered = state.vouchers.filter(v => {
+        const matchK = kFilter === 'ALL' || v.kampungId === kFilter;
+        const matchCat = catFilter === 'ALL' || v.category === catFilter;
+        const matchStatus = statusFilter === 'ALL' || v.status === statusFilter;
+        return matchK && matchCat && matchStatus;
+      });
+
+      const tbody = document.getElementById('voucherLedgerTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-slate-500">
+              <p class="font-bold text-slate-700 text-xs sm:text-sm">Tiada Rekod Baucar Peruntukan</p>
+              <p class="text-xs text-slate-400 mt-1">Klik butang <strong>+ Rekod Peruntukan / Baucar</strong> untuk merekodkan perbelanjaan atau permohonan peruntukan baharu.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(v => {
+        const k = getKampungById(v.kampungId);
+
+        let statusBadge = '';
+        if (v.status === 'Diluluskan') {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Diluluskan</span>`;
+        } else if (v.status === 'Menunggu Kelulusan ADUN') {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">Menunggu Kelulusan ADUN</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">Ditolak</span>`;
+        }
+
+        let actionHtml = '';
+        if (v.status === 'Menunggu Kelulusan ADUN') {
+          if (state.role === 'adun') {
+            actionHtml = `
+              <div class="flex items-center justify-end gap-1.5">
+                <button onclick="approveVoucher('${v.id}', 'Diluluskan')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-xs transition">
+                  ✓ Luluskan
+                </button>
+                <button onclick="approveVoucher('${v.id}', 'Ditolak')" class="px-2.5 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold text-[11px] transition">
+                  ✕ Tolak
+                </button>
+              </div>
+            `;
+          } else {
+            actionHtml = `<span class="text-[11px] italic text-amber-700 font-medium">Menunggu tandatangan YB ADUN</span>`;
+          }
+        } else {
+          actionHtml = `<span class="text-[11px] text-slate-400 font-medium">Selesai Direkod</span>`;
+        }
+
+        const linkedIssueHtml = v.linkedIssueId
+          ? `<button onclick="openIssueDetail('${v.linkedIssueId}')" class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-bold text-[11px] hover:underline">${v.linkedIssueId}</button>`
+          : `<span class="text-slate-400">-</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="font-extrabold text-slate-900 block">${v.id}</span>
+              <span class="text-[11px] text-slate-400">${v.date}</span>
+            </td>
+            <td class="py-3.5 px-4 max-w-xs">
+              <span class="font-bold text-slate-900 block leading-snug">${v.title}</span>
+              <span class="text-[11px] text-slate-500">Penerima: ${v.recipient}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="font-bold text-red-800 block">${k.name.replace('Gugusan ', '')}</span>
+              <span class="text-[11px] text-slate-500">${v.category}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${linkedIssueHtml}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right font-extrabold text-slate-900">${formatRM(v.amount)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right">${actionHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function approveVoucher(voucherId, decision) {
+      if (state.role !== 'adun') {
+        showToast('Hanya YB ADUN mempunyai kuasa kelulusan muktamad baucar.');
+        return;
+      }
+      const v = state.vouchers.find(item => item.id === voucherId);
+      if (!v) return;
+
+      v.status = decision;
+      saveState();
+      renderAll();
+      showToast(`Baucar ${v.id} (${formatRM(v.amount)}) telah ditandakan sebagai "${decision}".`);
+    }
+
+    function exportBudgetCSV() {
+      if (!canAccessBudget()) return;
+      if (state.vouchers.length === 0) {
+        showToast('Tiada rekod baucar untuk dieksport ke CSV.');
+        return;
+      }
+      const headers = ['No Baucar', 'Tarikh', 'Tujuan', 'Kampung', 'Kategori Dana', 'Penerima', 'Jumlah (RM)', 'Pautan Aduan', 'Status'];
+      const rows = state.vouchers.map(v => {
+        const k = getKampungById(v.kampungId);
+        return [
+          v.id,
+          v.date,
+          `"${v.title.replace(/"/g, '""')}"`,
+          `"${k.name}"`,
+          `"${v.category}"`,
+          `"${v.recipient.replace(/"/g, '""')}"`,
+          v.amount,
+          v.linkedIssueId || '-',
+          v.status
+        ].join(',');
+      });
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Laporan_Peruntukan_DUN_N06_Palong_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Laporan CSV Peruntukan ADUN N.06 Palong berjaya dimuat turun.');
+    }
+
+    // 13. MODALS LOGIC (ISSUE DETAIL, NEW ISSUE, NEW VOUCHER, CEILINGS)
+    function openIssueDetail(issueId) {
+      const issue = state.issues.find(i => i.id === issueId);
+      if (!issue) return;
+      state.selectedIssueId = issueId;
+      const k = getKampungById(issue.kampungId);
+
+      document.getElementById('idModalCode').textContent = issue.id;
+      document.getElementById('idModalCategory').textContent = issue.category;
+      document.getElementById('idModalTitle').textContent = issue.title;
+      document.getElementById('idModalStatusBadge').innerHTML = getStatusBadge(issue.status);
+      document.getElementById('idModalPriorityBadge').innerHTML = getPriorityBadge(issue.priority);
+      document.getElementById('idModalKampung').textContent = k.name;
+      document.getElementById('idModalPenghulu').textContent = k.penghulu
+        ? `Penghulu: ${k.penghulu} (${k.phone || 'Tiada no. tel'})`
+        : 'Penghulu zon belum ditetapkan';
+      document.getElementById('idModalReporter').textContent = `${issue.reporter} (${issue.phone})`;
+      document.getElementById('idModalDate').textContent = `Tarikh Lapor: ${issue.date}`;
+      document.getElementById('idModalDesc').textContent = issue.description;
+
+      const secretBadge = document.getElementById('idModalSecretBudgetBadge');
+      const secretBox = document.getElementById('idModalLinkedVouchersBox');
+      const linkedVouchers = state.vouchers.filter(v => v.linkedIssueId === issue.id);
+
+      if (canAccessBudget()) {
+        secretBox.classList.remove('hidden');
+        const hasApproved = linkedVouchers.some(v => v.status === 'Diluluskan');
+        if (hasApproved) {
+          secretBadge.classList.remove('hidden');
+        } else {
+          secretBadge.classList.add('hidden');
+        }
+
+        const listEl = document.getElementById('idModalLinkedVouchersList');
+        if (linkedVouchers.length === 0) {
+          listEl.innerHTML = `<p class="text-amber-800/80 italic">Tiada baucar peruntukan dipautkan pada aduan ini lagi.</p>`;
+        } else {
+          listEl.innerHTML = linkedVouchers.map(v => `
+            <div class="bg-white p-2.5 rounded-lg border border-amber-200 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-slate-900">${v.id}</span> — <span>${v.title}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-extrabold text-slate-900 block">${formatRM(v.amount)}</span>
+                <span class="text-[10px] font-bold ${v.status === 'Diluluskan' ? 'text-emerald-700' : 'text-amber-700'}">${v.status}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      } else {
+        secretBadge.classList.add('hidden');
+        secretBox.classList.add('hidden');
+      }
+
+      const mgmtSec = document.getElementById('idModalManagementSection');
+      if (state.role === 'penduduk') {
+        mgmtSec.classList.add('hidden');
+      } else {
+        mgmtSec.classList.remove('hidden');
+        document.getElementById('idModalStatusSelect').value = issue.status;
+        document.getElementById('idModalPrioritySelect').value = issue.priority;
+        document.getElementById('idModalNewNote').value = '';
+      }
+
+      const notesList = document.getElementById('idModalNotesList');
+      if (!issue.notes || issue.notes.length === 0) {
+        notesList.innerHTML = `<p class="text-xs text-slate-400 italic">Tiada catatan tindakan direkodkan.</p>`;
+      } else {
+        notesList.innerHTML = issue.notes.map(n => `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <div class="flex justify-between font-bold text-slate-800 mb-0.5">
+              <span>${n.by}</span>
+              <span class="text-[10px] text-slate-400 font-normal">${n.time}</span>
+            </div>
+            <p class="text-slate-700">${n.text}</p>
+          </div>
+        `).join('');
+      }
+
+      openModal('issueDetailModal');
+    }
+
+    function saveIssueUpdate() {
+      const issue = state.issues.find(i => i.id === state.selectedIssueId);
+      if (!issue) return;
+
+      issue.status = document.getElementById('idModalStatusSelect').value;
+      issue.priority = document.getElementById('idModalPrioritySelect').value;
+      const noteText = document.getElementById('idModalNewNote').value.trim();
+
+      const z = getKampungById(document.getElementById('penghuluZoneSelect').value);
+      const actor = state.role === 'adun'
+        ? 'YB ADUN Palong'
+        : state.role === 'admin'
+          ? 'Admin Pejabat DUN'
+          : (z.penghulu ? `${z.penghulu} (Penghulu)` : `Penghulu ${z.name}`);
+
+      issue.notes.push({
+        by: actor,
+        time: `${formatTodayDisplay()}, Dikemaskini`,
+        text: noteText || `Status aduan dikemaskini kepada "${issue.status}" (Keutamaan: ${issue.priority}).`
+      });
+
+      saveState();
+      renderAll();
+      closeModal('issueDetailModal');
+      showToast(`Rekod aduan ${issue.id} berjaya dikemaskini.`);
+    }
+
+    function openNewIssueModal(preselectKampungId = null) {
+      if (preselectKampungId) {
+        document.getElementById('newIssueKampungSelect').value = preselectKampungId;
+      }
+      openModal('newIssueModal');
+    }
+
+    function submitNewIssue(e) {
+      e.preventDefault();
+      const kampungId = document.getElementById('newIssueKampungSelect').value;
+      const category = document.getElementById('newIssueCategorySelect').value;
+      const reporter = document.getElementById('newIssueReporterInput').value.trim();
+      const phone = document.getElementById('newIssuePhoneInput').value.trim();
+      const priority = document.getElementById('newIssuePrioritySelect').value;
+      const title = document.getElementById('newIssueTitleInput').value.trim();
+      const description = document.getElementById('newIssueDescInput').value.trim();
+
+      const newId = 'ADU-' + String(state.issues.length + 1).padStart(3, '0');
+      state.issues.unshift({
+        id: newId,
+        kampungId,
+        category,
+        priority,
+        status: 'Baharu',
+        title,
+        description,
+        reporter,
+        phone,
+        date: formatTodayDisplay(),
+        notes: [
+          { by: 'Portal e-DUN Palong', time: `${formatTodayDisplay()}, Didaftarkan`, text: `Aduan dihantar oleh ${reporter}.` }
+        ]
+      });
+
+      saveState();
+      e.target.reset();
+      closeModal('newIssueModal');
+      renderAll();
+      showToast(`Aduan ${newId} berjaya dihantar ke sistem DUN N.06 Palong.`);
+    }
+
+    function openNewVoucherModal(preselectIssueId = '', preselectKampungId = '') {
+      if (!canAccessBudget()) return;
+
+      const linkSelect = document.getElementById('voucherLinkedIssueSelect');
+      linkSelect.innerHTML = `<option value="">-- Tiada Pautan Aduan (Peruntukan Umum / Program) --</option>`;
+      state.issues.forEach(issue => {
+        const k = getKampungById(issue.kampungId);
+        linkSelect.innerHTML += `<option value="${issue.id}">${issue.id} — ${issue.title.slice(0, 48)} (${k.name.replace('Gugusan FELDA ', '')})</option>`;
+      });
+
+      document.getElementById('voucherDateInput').value = new Date().toISOString().slice(0, 10);
+      if (preselectIssueId) linkSelect.value = preselectIssueId;
+      if (preselectKampungId) document.getElementById('voucherKampungSelect').value = preselectKampungId;
+
+      const hint = document.getElementById('voucherWorkflowHint');
+      if (state.role === 'adun') {
+        hint.innerHTML = `<strong class="text-emerald-700">Mod YB ADUN:</strong> Baucar yang direkodkan akan terus berstatus <strong>"Diluluskan"</strong>.`;
+      } else {
+        hint.innerHTML = `<strong class="text-amber-800">Mod Admin Pejabat DUN:</strong> Baucar baharu akan dihantar ke senarai <strong>"Menunggu Kelulusan ADUN"</strong> untuk pengesahan YB ADUN.`;
+      }
+
+      openModal('newVoucherModal');
+    }
+
+    function openNewVoucherFromIssue() {
+      const issue = state.issues.find(i => i.id === state.selectedIssueId);
+      closeModal('issueDetailModal');
+      if (issue) {
+        openNewVoucherModal(issue.id, issue.kampungId);
+      }
+    }
+
+    function submitNewVoucher(e) {
+      e.preventDefault();
+      if (!canAccessBudget()) return;
+
+      const title = document.getElementById('voucherTitleInput').value.trim();
+      const kampungId = document.getElementById('voucherKampungSelect').value;
+      const category = document.getElementById('voucherCategorySelect').value;
+      const amount = Number(document.getElementById('voucherAmountInput').value);
+      const date = document.getElementById('voucherDateInput').value;
+      const recipient = document.getElementById('voucherRecipientInput').value.trim();
+      const linkedIssueId = document.getElementById('voucherLinkedIssueSelect').value;
+
+      const yr = new Date().getFullYear();
+      const nextNum = String(state.vouchers.length + 1).padStart(3, '0');
+      const voucherCode = `BCR-${yr}-${nextNum}`;
+      const status = state.role === 'adun' ? 'Diluluskan' : 'Menunggu Kelulusan ADUN';
+
+      state.vouchers.unshift({
+        id: voucherCode,
+        title,
+        kampungId,
+        category,
+        amount,
+        recipient,
+        date,
+        linkedIssueId,
+        status
+      });
+
+      saveState();
+      e.target.reset();
+      closeModal('newVoucherModal');
+      renderAll();
+      showToast(`Baucar ${voucherCode} (${formatRM(amount)}) berjaya direkodkan (${status}).`);
+    }
+
+    function openCeilingModal() {
+      if (!canAccessBudget()) return;
+      document.getElementById('ceilInfraInput').value = state.ceilings['Infrastruktur & Projek Kecil Kampung'] || 0;
+      document.getElementById('ceilWelfareInput').value = state.ceilings['Kebajikan Penduduk & Asnaf'] || 0;
+      document.getElementById('ceilYouthInput').value = state.ceilings['Pendidikan, Belia & Sukan'] || 0;
+      document.getElementById('ceilDisasterInput').value = state.ceilings['Tabung Kecemasan & Bencana'] || 0;
+      openModal('ceilingModal');
+    }
+
+    function saveBudgetCeilings(e) {
+      e.preventDefault();
+      if (!canAccessBudget()) return;
+      state.ceilings['Infrastruktur & Projek Kecil Kampung'] = Number(document.getElementById('ceilInfraInput').value) || 0;
+      state.ceilings['Kebajikan Penduduk & Asnaf'] = Number(document.getElementById('ceilWelfareInput').value) || 0;
+      state.ceilings['Pendidikan, Belia & Sukan'] = Number(document.getElementById('ceilYouthInput').value) || 0;
+      state.ceilings['Tabung Kecemasan & Bencana'] = Number(document.getElementById('ceilDisasterInput').value) || 0;
+
+      saveState();
+      closeModal('ceilingModal');
+      renderAll();
+      showToast('Siling peruntukan tahunan telah dikemaskini.');
+    }
+
+    // 14. SHARED HELPERS & INITIALIZATION
+    function getKampungById(id) {
+      return state.kampungs.find(k => k.id === id) || state.kampungs[0];
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Baharu') {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">Baharu</span>`;
+      } else if (status === 'Dalam Tindakan') {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">Dalam Tindakan</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Selesai</span>`;
+    }
+
+    function getPriorityBadge(priority) {
+      if (priority === 'Kritikal') {
+        return `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-red-800 text-white">KRITIKAL</span>`;
+      } else if (priority === 'Tinggi') {
+        return `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-200">Tinggi</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">Sederhana</span>`;
+    }
+
+    function populateAllDropdowns() {
+      const selects = [
+        { id: 'penghuluZoneSelect', hasAll: false },
+        { id: 'filterIssueKampung', hasAll: true },
+        { id: 'newIssueKampungSelect', hasAll: false },
+        { id: 'directiveTargetSelect', hasAll: true, allLabel: 'SEMUA PENGHULU (9 Gugusan FELDA Palong)' },
+        { id: 'filterVoucherKampung', hasAll: true },
+        { id: 'voucherKampungSelect', hasAll: false }
+      ];
+
+      selects.forEach(cfg => {
+        const el = document.getElementById(cfg.id);
+        if (!el) return;
+        el.innerHTML = cfg.hasAll ? `<option value="ALL">${cfg.allLabel || 'Semua Gugusan / Kampung (9 Zon)'}</option>` : '';
+        state.kampungs.forEach(k => {
+          el.innerHTML += `<option value="${k.id}">${k.name}</option>`;
+        });
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function quickWhatsapp(penghulu, phone, context) {
+      const cleanDigits = String(phone).replace(/[^0-9]/g, '');
+      const intlPhone = cleanDigits.startsWith('0') ? '6' + cleanDigits : cleanDigits;
+      const msg = encodeURIComponent(`Salam sejahtera ${penghulu}, hubungi daripada Pusat Khidmat DUN N.06 Palong berkenaan ${context}.`);
+      if (intlPhone.length >= 10) {
+        window.open(`https://wa.me/${intlPhone}?text=${msg}`, '_blank', 'noopener');
+      } else {
+        showToast(`No. telefon (${phone}) tidak sah untuk pautan WhatsApp.`);
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastNotification');
+      document.getElementById('toastMessageText').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 4200);
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderKampungDirectory();
+      renderAduanList();
+      renderDirectives();
+      if (canAccessBudget()) {
+        renderBudgetModule();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateAllDropdowns();
+      switchRole('adun');
+    });
+  </script>
+</body>
+</html>
